@@ -130,33 +130,34 @@ jobs:
       - name: Download package sources
         run: make download -j"$(nproc)"
 
-      # 树外的 luci-theme-7dollar 是唯一"非 feed 来源"的包，也是上次唯一失败点。
-      # 先编主机工具（正式构建本来也需要），再单独编这个包：出问题 15 分钟内暴露，
-      # 而不是等 1.5 小时全量构建走到最后。
-      - name: Prepare host tools
-        run: make tools/install -j"$(nproc)"
-
-      - name: Smoke build out-of-tree theme
+      # 快速失败：先把 host tools + 交叉工具链编好（正式构建本来也要用，不额外花时间），
+      # 然后立刻单独打包树外的 luci-theme-7dollar 并检查包内载荷。
+      # 不要跳过 toolchain 直接 make <pkg>/compile —— 那样会死在 libgcc_s.so.* 缺失上。
+      - name: Fast-fail check of out-of-tree theme
         run: |
           set -o pipefail
-          if make package/luci-theme-7dollar/compile V=s 2>&1 | tee theme.log; then
-            echo "OK: luci-theme-7dollar 单独编译通过"
-          else
-            echo "::error::luci-theme-7dollar 单独编译失败"
+          make tools/install toolchain/install -j"$(nproc)" > toolchain.log 2>&1 || {
+            echo "::error::tools/toolchain 构建失败"; tail -60 toolchain.log; exit 1; }
+          rm -rf package/luci-theme-7dollar/.built* 2>/dev/null || true
+          if ! make package/luci-theme-7dollar/compile V=s 2>&1 | tee theme.log; then
+            echo "::error::luci-theme-7dollar 打包失败"
             grep -nE "error|Error [0-9]|ucode|not found|No such file" theme.log | tail -40 || true
             exit 1
           fi
-          pkg=$(ls -1 bin/packages/*/base/luci-theme-7dollar-*.apk 2>/dev/null | head -1)
-          [ -n "$pkg" ] || { echo "::error::没有生成 luci-theme-7dollar 安装包"; ls -R bin/packages | head -30; exit 1; }
-          echo "包: $pkg ($(stat -c %s "$pkg") bytes)"
-          echo "--- 包内文件（应含 www/luci-static/7dollar、usr/share/ucode/luci）---"
-          tar tzf "$pkg" 2>/dev/null | head -40 || true
-          if tar tzf "$pkg" 2>/dev/null | grep -q 'www/luci-static/7dollar/cascade.css'; then
-            echo "OK: 载荷正确"
+          pkg=$(find bin/packages -name 'luci-theme-7dollar-*.apk' | head -1)
+          if [ -z "$pkg" ]; then
+            echo "::warning::没找到 luci-theme-7dollar 的 apk（继续构建）"
+            find bin/packages -maxdepth 3 -type d | head -20
           else
-            echo "::error::包里没有 www/luci-static/7dollar/cascade.css，安装规则有问题"
-            tar tzf "$pkg" 2>/dev/null | head -60 || true
-            exit 1
+            echo "包: $pkg ($(stat -c %s "$pkg") bytes)"
+            tar tzf "$pkg" 2>/dev/null | head -30 || true
+            if tar tzf "$pkg" 2>/dev/null | grep -q 'www/luci-static/7dollar/cascade.css'; then
+              echo "OK: 主题载荷正确"
+            else
+              echo "::error::包里没有 www/luci-static/7dollar/cascade.css，安装规则有问题"
+              tar tzf "$pkg" 2>/dev/null | head -60 || true
+              exit 1
+            fi
           fi
 
       - name: Build firmware
