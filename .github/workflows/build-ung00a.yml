@@ -1,0 +1,246 @@
+name: Build PonWrt UNG00A
+
+# 只为 Unionman UNG00A（Airoha AN7581）出包：
+#   - 设备收敛在 configs/ung00a.config（其余 17 个 an7581 设备全部关闭）
+#   - 软件包集合对齐 192.168.1.1 上正在运行的固件（configs/ung00a-device-packages.txt）
+#   - 产物只有 ung00a 的 sysupgrade.itb / recovery.itb / manifest
+
+run-name: Build UNG00A (${{ github.event_name }}${{ github.event.inputs.release_tag && format(' / {0}', github.event.inputs.release_tag) || '' }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_release:
+        description: '上传固件到 GitHub Releases'
+        required: false
+        default: true
+        type: boolean
+      release_tag:
+        description: 'Release tag（留空自动 vYYYY.MM.DD-HHMM）'
+        required: false
+        default: ''
+        type: string
+      cache_mode:
+        description: '编译缓存（ccache）'
+        required: false
+        default: '使用缓存'
+        type: choice
+        options:
+          - '使用缓存'
+          - '不使用缓存'
+  push:
+    branches:
+      - master
+    paths:
+      - 'configs/ung00a*'
+      - 'scripts/ung00a-*'
+      - 'scripts/snapshot-device-packages.sh'
+      - '.github/workflows/build-ung00a.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ung00a-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CCACHE_COMPILERCHECK: '%compiler% -dumpmachine; %compiler% -dumpversion'
+  CCACHE_MAXSIZE: 6G
+  DEVICE: unionman_ung00a
+  USE_CACHE: ${{ github.event.inputs.cache_mode || '使用缓存' }}
+
+jobs:
+  build:
+    name: Build UNG00A (an7581)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout source tree
+        uses: actions/checkout@v4
+
+      - name: Free build space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+          sudo apt-get clean
+          df -h /
+
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            asciidoc autoconf automake autopoint binutils bison build-essential \
+            bzip2 ccache clang cmake cpio curl device-tree-compiler dwarves flex gawk \
+            gettext git g++-multilib gcc-multilib gperf help2man intltool \
+            libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev \
+            libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev \
+            libtool libyaml-dev lld llvm ninja-build p7zip-full pahole patch pkgconf \
+            python3 python3-docutils python3-pip python3-ply python3-pyelftools \
+            qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo \
+            uglifyjs unzip wget xmlto xxd zlib1g-dev zstd
+
+      - name: Cache download dir
+        uses: actions/cache@v4
+        with:
+          path: dl
+          key: ponwrt-dl-ung00a-${{ hashFiles('feeds.conf.default') }}
+          restore-keys: |
+            ponwrt-dl-ung00a-
+
+      - name: Install feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Prepare out-of-tree packages
+        run: bash scripts/ung00a-customize.sh
+
+      - name: Restore ccache
+        if: env.USE_CACHE != '不使用缓存'
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ponwrt-ccache-ung00a-${{ hashFiles('configs/ung00a.config', 'configs/an7581.config') }}-${{ github.sha }}
+          restore-keys: |
+            ponwrt-ccache-ung00a-${{ hashFiles('configs/ung00a.config', 'configs/an7581.config') }}-
+            ponwrt-ccache-ung00a-
+
+      - name: Configure UNG00A (device isolation + package alignment)
+        run: |
+          if [ "$USE_CACHE" != '不使用缓存' ]; then
+            export CCACHE_DIR=$PWD/.ccache
+          fi
+          bash scripts/ung00a-config.sh
+
+      - name: Config summary
+        run: |
+          echo "== 设备 =="
+          grep -E '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_.*=y' .config
+          echo "== 选中包数 =="
+          grep -cE '^CONFIG_PACKAGE_[A-Za-z0-9_.+-]+=y' .config
+          echo "== 关键包 =="
+          grep -E '^CONFIG_PACKAGE_(luci-theme-7dollar|luci-theme-argon|mwan3|luci-app-iptv|udpxy|ttyd|ruby|bash|curl|wpad-openssl|hostapd-common|kmod-mt7915e)=' .config || true
+          echo "== 实机对齐基线 =="
+          grep -cE '^[a-z0-9]' configs/ung00a-device-packages.txt
+
+      - name: Download package sources
+        run: make download -j"$(nproc)"
+
+      - name: Build firmware
+        run: |
+          set -o pipefail
+          if [ "$USE_CACHE" != '不使用缓存' ]; then
+            export CCACHE_DIR=$PWD/.ccache
+          fi
+          if make -j"$(nproc)" 2>&1 | tee build.log; then
+            echo "build ok"
+          else
+            echo "::error::编译失败，下面是真实报错（不是超时）"
+            grep -nE "^ERROR: .* failed to build" build.log | tail -20 || true
+            for f in $(ls -1 logs/*/error.txt logs/*/*/error.txt 2>/dev/null | head -10); do
+              echo "===== $f ====="
+              tail -60 "$f"
+            done
+            grep -nE "Error [0-9]|error:|multiple definition|No rule to make target" build.log | tail -40 || true
+            exit 1
+          fi
+
+      - name: Save ccache
+        if: always() && env.USE_CACHE != '不使用缓存'
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ponwrt-ccache-ung00a-${{ hashFiles('configs/ung00a.config', 'configs/an7581.config') }}-${{ github.sha }}
+
+      - name: Collect UNG00A artifacts
+        id: collect
+        run: |
+          set -euo pipefail
+          src=bin/targets/airoha/an7581
+          ls -lh "$src" || true
+
+          # 只收这台设备的产物：sysupgrade.itb / recovery.itb / manifest
+          mkdir -p output
+          found=0
+          for pat in "*${DEVICE}*sysupgrade.itb" "*${DEVICE}*recovery.itb" "*${DEVICE}*.manifest"; do
+            for f in $src/$pat; do
+              [ -e "$f" ] || continue
+              cp -v "$f" output/
+              found=$((found+1))
+            done
+          done
+          [ "$found" -ge 2 ] || { echo "::error::UNG00A 产物不完整（只找到 $found 个文件）"; exit 1; }
+
+          # 确认没有夹带别的设备
+          if ls output/ | grep -vqE "${DEVICE}"; then
+            echo "::error::output 里出现了非 UNG00A 文件"; ls -l output; exit 1
+          fi
+
+          cd output
+          # 重命名成稳定可读的名字：PonWrt-<tag>-UNG00A-<kind>
+          tag="${{ github.event.inputs.release_tag }}"
+          [ -n "$tag" ] || tag="v$(date -u +%Y.%m.%d-%H%M)"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          for f in *; do
+            kind=other
+            case "$f" in
+              *sysupgrade.itb) kind=sysupgrade.itb ;;
+              *recovery.itb)   kind=recovery-initramfs.itb ;;
+              *.manifest)      kind=manifest.txt ;;
+            esac
+            mv -v "$f" "PonWrt-${tag}-UNG00A-${kind}"
+          done
+          sha256sum * > sha256sums
+          cat sha256sums
+          ls -lh
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Verify artifacts
+        run: |
+          set -euo pipefail
+          cd output
+          # 1) 校验和自洽
+          sha256sum -c sha256sums
+          # 2) 尺寸体检（固件不是空壳，也不是被截断）
+          sz=$(stat -c %s PonWrt-*-UNG00A-sysupgrade.itb)
+          echo "sysupgrade.itb = $sz bytes"
+          [ "$sz" -gt 8000000 ] || { echo "::error::固件过小($sz)，疑似构建不完整"; exit 1; }
+          # 3) 关键包必须在 manifest 里
+          man=$(ls PonWrt-*-UNG00A-manifest.txt)
+          for p in airoha-ponctl airoha-pond kmod-airoha-xpon luci-base luci-theme-7dollar mwan3 udpxy ttyd ruby; do
+            grep -q "^$p " "$man" || { echo "::error::manifest 缺少 $p"; exit 1; }
+          done
+          echo "OK: manifest 关键包齐全"
+          # 4) FIT 镜像头（sysupgrade.itb 是 FIT）
+          head -c 4 PonWrt-*-UNG00A-sysupgrade.itb | xxd | head -1
+
+      - name: Package alignment report
+        run: |
+          man=$(ls output/PonWrt-*-UNG00A-manifest.txt)
+          bash scripts/ung00a-compare-manifest.sh "$man"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PonWrt-UNG00A-${{ env.TAG }}
+          path: output/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish release
+        if: github.event.inputs.upload_release != 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: PonWrt UNG00A ${{ env.TAG }}
+          body_path: .github/ung00a-release-notes.md
+          files: output/*
+          fail_on_unmatched_files: true
+          generate_release_notes: false
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
