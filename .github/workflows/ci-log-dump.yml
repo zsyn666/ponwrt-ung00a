@@ -1,0 +1,76 @@
+name: CI log dump
+
+# 旁路工作流：Build PonWrt UNG00A 结束后，把关键日志片段提交到 ci-logs 分支。
+# 目的：fork 作者（或任何没有 token 的人）也能在网页/API 上看到"到底红在哪"，
+# 而不是只有一个红叉。本文件不在 build-ung00a.yml 的 trigger paths 里，
+# 改它不会触发重新编译。
+
+on:
+  workflow_run:
+    workflows: ["Build PonWrt UNG00A"]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: ci-log-dump
+  cancel-in-progress: true
+
+jobs:
+  dump:
+    name: Dump logs of run ${{ github.event.workflow_run.id }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 1
+
+      - name: Collect log excerpt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RID: ${{ github.event.workflow_run.id }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          set -uo pipefail
+          d="ci-logs/$RID"
+          mkdir -p "$d"
+          {
+            echo "run: $RID"
+            echo "conclusion: $CONCLUSION"
+            echo "url: $RUN_URL"
+            echo "sha: ${{ github.event.workflow_run.head_sha }}"
+          } > "$d/meta.txt"
+
+          gh run view "$RID" --log > "$d/full.log" 2>/dev/null || true
+          gh run view "$RID" --log-failed > "$d/failed.log" 2>/dev/null || true
+
+          if [ -s "$d/full.log" ]; then
+            # 只保留高信息量片段：配置校验 / 对齐报告 / 报错
+            awk '/=== 配置校验|=== 校验失败|OK: 种子|ERROR:|选中包数|已启用设备|对齐概览|仅镜像有|仅实机有|UNG00A 软件包对齐报告|::error::/ {show=1} show' \
+              "$d/full.log" | tail -600 > "$d/summary.txt" || true
+            rm -f "$d/full.log"
+          fi
+          : > "$d/failed.log.trim"
+          if [ -s "$d/failed.log" ]; then
+            grep -E "::error::|ERROR:|error:|Error [0-9]|failed to build|No such file|not set" "$d/failed.log" | tail -300 > "$d/failed.log.trim" || true
+            rm -f "$d/failed.log"
+          fi
+          ls -lh "$d"
+
+      - name: Commit logs to ci-logs branch
+        run: |
+          set -euo pipefail
+          git config user.name "ci-log-bot"
+          git config user.email "ci-log-bot@users.noreply.github.com"
+          git checkout -B ci-logs
+          git add -f ci-logs
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -q -m "ci: logs for run ${{ github.event.workflow_run.id }} (${{ github.event.workflow_run.conclusion }})"
+          git push -f origin ci-logs
