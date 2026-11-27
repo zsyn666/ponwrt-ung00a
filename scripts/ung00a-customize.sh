@@ -24,4 +24,27 @@ mv "$tmp/theme" "$THEME_DIR"
 rm -rf "$tmp"
 
 grep -E '^(PKG_NAME|PKG_VERSION|PKG_RELEASE):=' "$THEME_DIR/Makefile"
+
+# --- 适配本树的 luci.mk -------------------------------------------------------
+# 本树的 feeds/luci/luci.mk 会用 host ucode 预编译 .ut 模板：
+#     ucode -T, -s -c<LUCI_UT_CFLAGS> -o x.o x.ut
+# 默认 LUCI_UT_CFLAGS 只 dynlink 了 luci.core/digest/log/nl80211/... ，
+# 主题的模板 import 了 luci.7dollar（主题自带 ucode/7dollar.uc），
+# 编译器解析不到这个模块就会 exit 1 → "package/luci-theme-7dollar failed to build"。
+# 把该模块也标成 dynlink（运行时解析），并对该行做断言，防止上游改版后静默失效。
+if ! grep -q 'dynlink=luci.7dollar' "$THEME_DIR/Makefile"; then
+    cat >> "$THEME_DIR/Makefile" <<'EOF'
+
+# --- 本仓库（PonWrt/immortalwrt 树）适配 -------------------------------------
+# 本树的 feeds/luci/luci.mk 会用 host ucode 预编译 .ut 模板：
+#     ucode -T, -s -c<LUCI_UT_CFLAGS> -o x.o x.ut
+# 默认 LUCI_UT_CFLAGS 只 dynlink luci.core/digest/log/nl80211/resolv/rtnl/ubus/uci/uloop，
+# 而主题模板 import 了 luci.7dollar（主题自带 ucode/7dollar.uc）。编译器解析不到就 exit 1，
+# 表现为 "package/luci-theme-7dollar failed to build"。
+# 放在 include 之后，才能拿到 luci.mk 的默认值再追加。
+LUCI_UT_CFLAGS:=$(LUCI_UT_CFLAGS),dynlink=luci.7dollar
+EOF
+fi
+grep -q 'dynlink=luci.7dollar' "$THEME_DIR/Makefile" || { echo "ERROR: 主题 Makefile 打补丁失败"; exit 1; }
+grep -n 'LUCI_UT_CFLAGS\|LUCI_MINIFY' "$THEME_DIR/Makefile"
 echo "[OK] 主题就位"

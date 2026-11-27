@@ -129,6 +129,19 @@ jobs:
       - name: Download package sources
         run: make download -j"$(nproc)"
 
+      # 树外的 luci-theme-7dollar 是唯一"非 feed 来源"的包，也是上一次唯一失败点。
+      # 单独先编它：失败在 10 分钟内暴露，而不是等 1.5 小时全量构建走到最后。
+      - name: Smoke build out-of-tree theme
+        run: |
+          set -o pipefail
+          if make package/luci-theme-7dollar/compile V=s 2>&1 | tee theme.log; then
+            echo "OK: luci-theme-7dollar 单独编译通过"
+          else
+            echo "::error::luci-theme-7dollar 单独编译失败"
+            grep -nE "error|Error [0-9]|ucode|not found|No such file" theme.log | tail -40 || true
+            exit 1
+          fi
+
       - name: Build firmware
         run: |
           set -o pipefail
@@ -145,6 +158,13 @@ jobs:
               tail -60 "$f"
             done
             grep -nE "Error [0-9]|error:|multiple definition|No rule to make target" build.log | tail -40 || true
+            # -j 模式下失败包自己的输出被吞进 logs/，这里把失败的包单独用 V=s 再编一次抓真错误
+            for pkg in $(grep -oE "^ERROR: [^ ]+ failed to build" build.log | awk '{print $2}' | sort -u | head -3); do
+              echo "===== retry $pkg with V=s ====="
+              make "$pkg/compile" V=s 2>&1 | tail -80 || true
+            done
+            echo "===== logs/ 目录 ====="
+            find logs -maxdepth 4 -type f 2>/dev/null | head -30 || true
             exit 1
           fi
 
