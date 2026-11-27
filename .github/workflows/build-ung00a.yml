@@ -150,13 +150,18 @@ jobs:
             find bin/packages -maxdepth 3 -type d | head -20
           else
             echo "包: $pkg ($(stat -c %s "$pkg") bytes)"
-            tar tzf "$pkg" 2>/dev/null | head -30 || true
-            if tar tzf "$pkg" 2>/dev/null | grep -q 'www/luci-static/7dollar/cascade.css'; then
+            # apk v3 包装不了 tar tzf（文件在独立 segment 里），用构建系统生成的 .list 校验载荷
+            lst=$(find build_dir -path '*luci-theme-7dollar*/lib/apk/packages/luci-theme-7dollar.list' | head -1)
+            [ -n "$lst" ] || { echo "::warning::没找到 .list 清单（继续构建）"; ls -R build_dir | grep -m5 7dollar || true; }
+            if [ -n "$lst" ]; then
+              cat "$lst"
+              for f in /www/luci-static/7dollar/cascade.css \
+                       /usr/share/ucode/luci/7dollar.uc \
+                       /usr/share/ucode/luci/template/themes/7dollar/header.ut \
+                       /etc/config/7dollar; do
+                grep -qx "$f" "$lst" || { echo "::error::apk 载荷缺少 $f"; exit 1; }
+              done
               echo "OK: 主题载荷正确"
-            else
-              echo "::error::包里没有 www/luci-static/7dollar/cascade.css，安装规则有问题"
-              tar tzf "$pkg" 2>/dev/null | head -60 || true
-              exit 1
             fi
           fi
 
