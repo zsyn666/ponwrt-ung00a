@@ -1,6 +1,6 @@
 # PonWrt
 
-[English](README.md) | 简体中文
+[English](README.PonWrt.md) | 简体中文
 
 PonWrt 基于 [ImmortalWrt](https://github.com/immortalwrt/immortalwrt)，增加了对 Airoha AN7581 和 AN7583 PON 设备的支持。
 

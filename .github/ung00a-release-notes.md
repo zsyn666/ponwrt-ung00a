@@ -9,6 +9,7 @@ Unionman UNG00A（Airoha AN7581，aarch64_cortex-a53）专用构建，源自 [pb
 | `PonWrt-<tag>-UNG00A-sysupgrade.itb` | 系统升级镜像，已运行 OpenWrt/PonWrt 的设备用它刷 |
 | `PonWrt-<tag>-UNG00A-recovery-initramfs.itb` | 内存救援镜像（不写 flash，用于救砖/试跑） |
 | `PonWrt-<tag>-UNG00A-manifest.txt` | 镜像内软件包清单（对齐核对用） |
+| `PonWrt-<tag>-UNG00A-config.buildinfo` | 本次构建的 kconfig 摘要 |
 | `sha256sums` | 校验和 |
 
 ### 软件包
