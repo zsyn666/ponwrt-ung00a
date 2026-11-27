@@ -19,6 +19,7 @@
 | `configs/ung00a-device-packages.txt` | 实机 `apk info` 快照（285 个包），对齐基准 |
 | `scripts/ung00a-config.sh` | 生成 `.config`：叠加种子 → 设备隔离 → 两遍 `defconfig` → 硬校验 |
 | `scripts/ung00a-customize.sh` | 引入树外包 `luci-theme-7dollar`（钉 commit `4c66e8e`，实机是 1.0.20-r1） |
+| `packaging/luci-theme-7dollar/Makefile` | 该主题的打包规则（见下方“为什么不用 luci.mk”） |
 | `scripts/ung00a-compare-manifest.sh` | 构建后把 manifest 与实机快照做差集，写 Step Summary |
 | `scripts/snapshot-device-packages.sh` | 从实机重新抓快照，刷新对齐基准 |
 
@@ -51,6 +52,23 @@
 - 树内/feed：`package/`、`feeds/{base 由本仓库提供} `、`packages`、`luci`、`routing`、`telephony`、
   `video`、`pon_drivers`、`pon_userspace`（见 `feeds.conf.default`）
 - 树外：`luci-theme-7dollar`（`itsmaiGe/luci-theme-7dollar`，实机 apk 记录里的 `U:` 字段就是这个地址）
+
+### 为什么这个主题不用 `luci.mk`
+
+本树 `feeds/luci/luci.mk` 在 `CONFIG_LUCI_UTMIN=y` 时用 host ucode 预编译模板：
+
+```
+ucode -T, -s -cno-interp,dynlink=luci.core,... -o x.o x.ut
+```
+
+主题的 `header.ut` / `footer.ut` / `sysauth.ut` 里 `import ... from 'luci.7dollar'`，
+而这里加载的是主题自带的 `ucode/7dollar.uc`，不在默认 dynlink 白名单里 —— 预编译阶段很容易
+`exit 1`，CI 上只会看到一句 `ERROR: package/luci-theme-7dollar failed to build`。
+（这是对那次失败最可能的解释；不管它是否成立，下面的做法都绕开了整条预编译路径。）
+
+所以 `packaging/luci-theme-7dollar/Makefile` 按 `luci.mk` 的安装布局手写了一份打包规则：
+htdocs→`/www`、ucode→`/usr/share/ucode/luci`、root→`/`，`.ut` 以源码落盘由运行时编译。
+装出来的文件与设备上 1.0.20-r1 一致，同时不再拖 `lua/host`、`ucode/host` 这些主机工具依赖。
 
 ## 4. 产物与刷机
 
