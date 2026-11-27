@@ -37,6 +37,7 @@ on:
       - 'scripts/snapshot-device-packages.sh'
       - 'packaging/**'
       - '.github/workflows/build-ung00a.yml'
+      - '.github/ung00a-release-notes.md'
 
 permissions:
   contents: write
@@ -110,11 +111,7 @@ jobs:
             ponwrt-ccache-ung00a-
 
       - name: Configure UNG00A (device isolation + package alignment)
-        run: |
-          if [ "$USE_CACHE" != '不使用缓存' ]; then
-            export CCACHE_DIR=$PWD/.ccache
-          fi
-          bash scripts/ung00a-config.sh
+        run: bash scripts/ung00a-config.sh
 
       - name: Config summary
         run: |
@@ -147,12 +144,10 @@ jobs:
           pkg=$(find bin/packages -name 'luci-theme-7dollar-*.apk' | head -1)
           if [ -z "$pkg" ]; then
             echo "::warning::没找到 luci-theme-7dollar 的 apk（继续构建）"
-            find bin/packages -maxdepth 3 -type d | head -20
           else
             echo "包: $pkg ($(stat -c %s "$pkg") bytes)"
             # apk v3 包装不了 tar tzf（文件在独立 segment 里），用构建系统生成的 .list 校验载荷
             lst=$(find build_dir -path '*luci-theme-7dollar*/lib/apk/packages/luci-theme-7dollar.list' | head -1)
-            [ -n "$lst" ] || { echo "::warning::没找到 .list 清单（继续构建）"; ls -R build_dir | grep -m5 7dollar || true; }
             if [ -n "$lst" ]; then
               cat "$lst"
               for f in /www/luci-static/7dollar/cascade.css \
@@ -162,15 +157,14 @@ jobs:
                 grep -qx "$f" "$lst" || { echo "::error::apk 载荷缺少 $f"; exit 1; }
               done
               echo "OK: 主题载荷正确"
+            else
+              echo "::warning::没找到 .list 清单（继续构建）"
             fi
           fi
 
       - name: Build firmware
         run: |
           set -o pipefail
-          if [ "$USE_CACHE" != '不使用缓存' ]; then
-            export CCACHE_DIR=$PWD/.ccache
-          fi
           if make -j"$(nproc)" 2>&1 | tee build.log; then
             echo "build ok"
           else
@@ -186,8 +180,6 @@ jobs:
               echo "===== retry $pkg with V=s ====="
               make "$pkg/compile" V=s 2>&1 | tail -80 || true
             done
-            echo "===== logs/ 目录 ====="
-            find logs -maxdepth 4 -type f 2>/dev/null | head -30 || true
             exit 1
           fi
 
@@ -198,48 +190,57 @@ jobs:
           path: .ccache
           key: ponwrt-ccache-ung00a-${{ hashFiles('configs/ung00a.config', 'configs/an7581.config') }}-${{ github.sha }}
 
+      # 只收 UNG00A 的产物。注意 manifest 是"整目标级"一个文件
+      # （ponwrt-airoha-an7581.manifest，名字里没有设备名），因为我们只编译一台设备，
+      # 它就是这个设备的清单。
       - name: Collect UNG00A artifacts
-        id: collect
         run: |
           set -euo pipefail
           src=bin/targets/airoha/an7581
           ls -lh "$src" || true
 
-          # 只收这台设备的产物：sysupgrade.itb / recovery.itb / manifest
           mkdir -p output
           found=0
-          for pat in "*${DEVICE}*sysupgrade.itb" "*${DEVICE}*recovery.itb" "*${DEVICE}*.manifest"; do
+          for pat in "*${DEVICE}*sysupgrade.itb" "*${DEVICE}*recovery.itb" "*.manifest" "config.buildinfo"; do
             for f in $src/$pat; do
               [ -e "$f" ] || continue
               cp -v "$f" output/
               found=$((found+1))
             done
           done
-          [ "$found" -ge 2 ] || { echo "::error::UNG00A 产物不完整（只找到 $found 个文件）"; exit 1; }
+          [ "$found" -ge 3 ] || { echo "::error::UNG00A 产物不完整（只找到 $found 个文件）"; ls -l "$src"; exit 1; }
 
-          # 确认没有夹带别的设备
-          if ls output/ | grep -vqE "${DEVICE}"; then
-            echo "::error::output 里出现了非 UNG00A 文件"; ls -l output; exit 1
-          fi
+          # 确认没有夹带别的设备镜像（manifest/buildinfo 是目标级文件，允许）
+          bad=$(ls output/ | grep -vE "^(.*${DEVICE}.*|ponwrt-airoha-an7581\.manifest|config\.buildinfo)$" || true)
+          [ -z "$bad" ] || { echo "::error::output 里出现了非 UNG00A 文件: $bad"; ls -l output; exit 1; }
 
           cd output
-          # 重命名成稳定可读的名字：PonWrt-<tag>-UNG00A-<kind>
           tag="${{ github.event.inputs.release_tag }}"
           [ -n "$tag" ] || tag="v$(date -u +%Y.%m.%d-%H%M)"
           echo "TAG=$tag" >> "$GITHUB_ENV"
           for f in *; do
-            kind=other
             case "$f" in
-              *sysupgrade.itb) kind=sysupgrade.itb ;;
-              *recovery.itb)   kind=recovery-initramfs.itb ;;
-              *.manifest)      kind=manifest.txt ;;
+              *sysupgrade.itb)  mv -v "$f" "PonWrt-${tag}-UNG00A-sysupgrade.itb" ;;
+              *recovery.itb)    mv -v "$f" "PonWrt-${tag}-UNG00A-recovery-initramfs.itb" ;;
+              *.manifest)       mv -v "$f" "PonWrt-${tag}-UNG00A-manifest.txt" ;;
+              config.buildinfo) mv -v "$f" "PonWrt-${tag}-UNG00A-config.buildinfo" ;;
             esac
-            mv -v "$f" "PonWrt-${tag}-UNG00A-${kind}"
           done
           sha256sum * > sha256sums
           cat sha256sums
           ls -lh
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # 先上传产物、再做严格校验：这样即使校验步骤挑出问题，我们仍然能下载镜像排查，
+      # 而不是白等两个小时的构建成果随 job 一起销毁。
+      - name: Upload artifacts
+        if: always() && hashFiles('output/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: PonWrt-UNG00A-${{ env.TAG }}-${{ github.run_id }}
+          path: output/*
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Verify artifacts
         run: |
@@ -251,27 +252,28 @@ jobs:
           sz=$(stat -c %s PonWrt-*-UNG00A-sysupgrade.itb)
           echo "sysupgrade.itb = $sz bytes"
           [ "$sz" -gt 8000000 ] || { echo "::error::固件过小($sz)，疑似构建不完整"; exit 1; }
-          # 3) 关键包必须在 manifest 里
+          # 3) manifest 里关键包齐全（fixture: 实机确实装着这些）
           man=$(ls PonWrt-*-UNG00A-manifest.txt)
-          for p in airoha-ponctl airoha-pond kmod-airoha-xpon luci-base luci-theme-7dollar mwan3 udpxy ttyd ruby; do
-            grep -q "^$p " "$man" || { echo "::error::manifest 缺少 $p"; exit 1; }
+          head -5 "$man"
+          for p in airoha-ponctl airoha-pond kmod-airoha-xpon luci-base \
+                   luci-theme-7dollar luci-theme-bootstrap mwan3 udpxy ttyd ruby bash curl; do
+            grep -qE "^$p( |-|$)" "$man" || { echo "::error::manifest 缺少 $p"; exit 1; }
           done
-          echo "OK: manifest 关键包齐全"
-          # 4) FIT 镜像头（sysupgrade.itb 是 FIT）
-          head -c 4 PonWrt-*-UNG00A-sysupgrade.itb | xxd | head -1
+          # 4) 不该出现的包
+          for p in luci-theme-argon wpad-openssl wpad-basic-mbedtls; do
+            if grep -qE "^$p( |-|$)" "$man"; then echo "::error::manifest 里不该有 $p"; exit 1; fi
+          done
+          echo "OK: manifest 关键包齐全，且实机没有的包没有混进来"
+          # 5) FIT 镜像头（sysupgrade.itb 是 FIT，应以 d00dfeed 开头）
+          magic=$(head -c 4 PonWrt-*-UNG00A-sysupgrade.itb | xxd -p)
+          echo "FIT magic: $magic"
+          [ "$magic" = "d00dfeed" ] || echo "::warning::FIT magic 不是 d00dfeed（$magic），请人工确认"
 
       - name: Package alignment report
+        if: always() && hashFiles('output/*manifest*') != ''
         run: |
           man=$(ls output/PonWrt-*-UNG00A-manifest.txt)
           bash scripts/ung00a-compare-manifest.sh "$man"
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: PonWrt-UNG00A-${{ env.TAG }}
-          path: output/*
-          if-no-files-found: error
-          retention-days: 30
 
       - name: Publish release
         if: github.event.inputs.upload_release != 'false'
@@ -282,7 +284,7 @@ jobs:
           body_path: .github/ung00a-release-notes.md
           files: output/*
           fail_on_unmatched_files: true
-          generate_release_notes: false
+          generate_release_notes: true
           draft: false
           prerelease: false
         env:
