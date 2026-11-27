@@ -34,9 +34,12 @@ grep -oE '^# CONFIG_[A-Za-z0-9_.+-]+ is not set' "$SEED" | sed 's/^# //; s/ is n
 done
 
 echo "=== [4/6] 设备隔离：只保留 ${KEEP_DEVICE} ==="
+# 只允许 CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_<device>=y 这一族；
+# 不带 DEVICE_ 的 TARGET_airoha_an7581_DEVICE_* 属于 "All profiles" choice，
+# 打开它会触发 "override ... changes choice state" 并把 MULTI_PROFILE 一起吞掉。
 awk -v keep="$KEEP_DEVICE" '
     /^CONFIG_TARGET_(DEVICE_)?airoha_an7581_DEVICE_/ {
-        if ($0 ~ ("DEVICE_" keep "=") || $0 ~ ("DEVICE_PACKAGES_airoha_an7581_DEVICE_" keep "=")) {
+        if ($0 ~ ("^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_" keep "=")) {
             print
         } else {
             line = $0
@@ -55,9 +58,11 @@ make defconfig
 
 echo "=== [5/6] 第二遍：补回被吞掉的 =y ==="
 added=0
+# 追加前保证文件以换行结尾，否则新行会粘到上一行末尾，make 直接报 missing separator
+[ -z "$(tail -c 1 .config)" ] || echo >> .config
 while read -r sym; do
     if ! grep -qx "${sym}=y" .config; then
-        echo "$sym" >> .config
+        echo "${sym}=y" >> .config
         echo "    re-add: $sym"
         added=$((added + 1))
     fi
@@ -98,6 +103,11 @@ if [ "$enabled" != "$KEEP_DEVICE" ]; then
 fi
 if grep -qx "# CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_${KEEP_DEVICE} is not set" .config; then
     echo "ERROR: ${KEEP_DEVICE} 被关掉了"
+    fail=1
+fi
+# 不带 DEVICE_ 的 "All profiles" 那一族必须是未选，否则 defconfig 会吞掉 MULTI_PROFILE
+if grep -qx "CONFIG_TARGET_airoha_an7581_DEVICE_${KEEP_DEVICE}=y" .config; then
+    echo "ERROR: CONFIG_TARGET_airoha_an7581_DEVICE_${KEEP_DEVICE}=y 不该出现（All profiles choice）"
     fail=1
 fi
 
