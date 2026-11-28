@@ -24,12 +24,30 @@ Unionman UNG00A GPON 光猫（Airoha AN7581）固件，基于
 
 | | |
 |---|---|
-| 型号 | Unionman UNG00A（联通定制） |
+| 型号 | Unionman UNG00A（电信定制） |
 | SoC | Airoha AN7581，4× Cortex-A53，NPU 硬件卸载 |
 | 内存 / 存储 | 428 MiB / 256 MiB NAND（UBI） |
 | 网络 | XG-PON，4× LAN（lan1 为 2.5G），PPPoE |
 | 设备 profile | `unionman_ung00a` |
 | 内核 | Linux 6.18 |
+
+## 截图
+
+首页概览
+
+![首页概览](docs/screenshots/dashboard.png)
+
+接口状态
+
+![接口状态](docs/screenshots/interfaces.png)
+
+PON 状态
+
+![PON 状态](docs/screenshots/pon-status.png)
+
+登录页
+
+![登录页](docs/screenshots/login.png)
 
 ## 软件包
 
