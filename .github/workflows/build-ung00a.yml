@@ -36,8 +36,9 @@ on:
       - 'scripts/ung00a-*'
       - 'scripts/snapshot-device-packages.sh'
       - 'packaging/**'
+      - 'target/**'
+      - 'package/**'
       - '.github/workflows/build-ung00a.yml'
-      - '.github/ung00a-release-notes.md'
 
 permissions:
   contents: write
