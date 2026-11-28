@@ -45,4 +45,16 @@ done
 echo "--- 载荷 ---"
 find "$THEME_DIR" -path "$THEME_DIR/Makefile" -prune -o -type f -print | sed "s|$THEME_DIR/||" | sort
 grep -E '^(PKG_NAME|PKG_VERSION|PKG_RELEASE):=' "$THEME_DIR/Makefile"
+
+# --- fitblk 可安装化 ---------------------------------------------------------
+# package/utils/fitblk 在树里是 HIDDEN:=1，kconfig 会把 CONFIG_PACKAGE_fitblk=y
+# 静默降回 =m，于是包只编译不安装，镜像里缺 /usr/sbin/fitblk 与 /lib/upgrade/fit.sh。
+# 实机镜像里有这个包（sysupgrade 会用到），所以这里把 HIDDEN 注掉。
+FITBLK_MK=package/utils/fitblk/Makefile
+if [ -f "$FITBLK_MK" ] && ! grep -q "ung00a build installs fitblk" "$FITBLK_MK"; then
+    sed -i 's/^  HIDDEN:=1$/  # HIDDEN:=1  # ung00a build installs fitblk/' "$FITBLK_MK"
+fi
+grep -q "^  # HIDDEN:=1  # ung00a build installs fitblk" "$FITBLK_MK" \
+    || { echo "ERROR: fitblk Makefile 补丁失败（上游可能改版）"; grep -n HIDDEN "$FITBLK_MK"; exit 1; }
+echo "[OK] fitblk 已可被选入镜像"
 echo "[OK] 主题就位（使用本仓库的打包规则，不做 ucode 模板预编译）"

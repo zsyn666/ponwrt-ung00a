@@ -1,8 +1,7 @@
 # PonWrt for Unionman UNG00A
 
-PonWrt firmware images for the Unionman UNG00A GPON ONT (Airoha AN7581).
-Built from [pbs05/ponwrt](https://github.com/pbs05/ponwrt); the package set matches the image already running on
-the device, so an upgrade does not add or drop software.
+Firmware images for the Unionman UNG00A GPON ONT (Airoha AN7581), built from
+[pbs05/ponwrt](https://github.com/pbs05/ponwrt).
 
 [![Build](https://img.shields.io/github/actions/workflow/status/zsyn666/ponwrt-ung00a/build-ung00a.yml?branch=master&style=flat-square)](https://github.com/zsyn666/ponwrt-ung00a/actions)
 [![Release](https://img.shields.io/github/v/release/zsyn666/ponwrt-ung00a?style=flat-square)](https://github.com/zsyn666/ponwrt-ung00a/releases)
@@ -13,20 +12,24 @@ the device, so an upgrade does not add or drop software.
 | | |
 |---|---|
 | Model | Unionman UNG00A (China Unicom) |
-| SoC | Airoha AN7581, 4x Cortex-A53 |
+| SoC | Airoha AN7581, 4x Cortex-A53, NPU offload |
 | RAM / Storage | 428 MiB / 256 MiB NAND (UBI) |
 | Network | XG-PON, 4x LAN (lan1 2.5G), PPPoE |
 | Device profile | `unionman_ung00a` |
 | Kernel | Linux 6.18 |
 
-## Included
+## Packages
 
-- LuCI web UI, Chinese translation, 7Dollar theme
-- PPPoE, IPv6, firewall4 / nftables, hardware flow offload on the AN7581 NPU
-- mwan3, udpxy, IPTV bridge, UPnP, ttyd, iperf3
-- bash, curl, ruby, iptables-nft, tcpdump, ipset and the usual debugging tools
+| Group | Packages |
+|---|---|
+| System | base-files, busybox, procd, ubus, uci, netifd, dnsmasq-full, odhcpd-ipv6only, firewall4, nftables-json, apk |
+| PON | kmod-airoha-xpon, kmod-airoha-en7572, airoha-ponctl, airoha-pond, airoha-pon-debug, luci-app-pon, omci/oam interfaces |
+| Network | kmod-nft-offload, kmod-nf-flow, kmod-tcp-bbr, kmod-wireguard, ppp, ppp-mod-pppoe, iptables-nft, ip6tables-nft, xtables-nft, ipset, miniupnpd-nftables, mwan3, udpxy, luci-app-iptv |
+| Wi-Fi drivers | kmod-cfg80211, kmod-mac80211, kmod-mt76-core, kmod-mt76-connac, kmod-mt7915e, kmod-mt7916-firmware, iw, wireless-regdb, hostapd-common (no wpad) |
+| Web | luci, luci-mod-admin-full, luci-compat, luci-app-firewall, luci-app-package-manager, luci-app-ttyd, luci-app-udpxy, luci-app-upnp, luci-app-mwan3, luci-app-syncdial, luci-app-ramfree, luci-theme-bootstrap, luci-theme-7dollar, Chinese translation |
+| Tools | bash, curl, wget-ssl, unzip, lua, ruby (with psych/date/digest/enc/yaml/pstore/stringio/bigdecimal), iperf3, tcpdump, conntrack, ethtool-full, i2c-tools, lscpu, ttyd, fitblk, fit-check-sign, nand-utils, ubi-utils, uboot-envtools, uhttpd |
 
-The image is `sysupgrade.itb` with `KERNEL_IN_UBI`. There is no factory image.
+The image is `sysupgrade.itb` with `KERNEL_IN_UBI`; no factory image is produced.
 
 ## Download
 
@@ -37,29 +40,24 @@ The image is `sysupgrade.itb` with `KERNEL_IN_UBI`. There is no factory image.
 | `PonWrt-<tag>-UNG00A-sysupgrade.itb` | system image |
 | `PonWrt-<tag>-UNG00A-recovery-initramfs.itb` | RAM-only recovery image |
 | `PonWrt-<tag>-UNG00A-manifest.txt` | package list |
+| `PonWrt-<tag>-UNG00A-config.buildinfo` | build configuration |
 | `sha256sums` | checksums |
 
 ## Install
 
-Use the AN758x U-Boot, which supports this board and provides a web recovery page:
+Flash from U-Boot, which has a web recovery page and prebuilt images for this board:
 
 - U-Boot: [pbs05/uboot-an758x](https://github.com/pbs05/uboot-an758x)
-- Prebuilt for UNG00A: [`an7581-unionman-ung00a-preloader.bin` and `an7581-unionman-ung00a-bl31-u-boot.fip`](https://github.com/pbs05/uboot-an758x/releases/latest)
+- Files for UNG00A: [`an7581-unionman-ung00a-preloader.bin`, `an7581-unionman-ung00a-bl31-u-boot.fip`](https://github.com/pbs05/uboot-an758x/releases/latest)
 
-Write the U-Boot, then upload `PonWrt-<tag>-UNG00A-sysupgrade.itb` from its web page. Follow the U-Boot
-project's own documentation for the first installation and for later upgrades.
+Refer to that project for installation and upgrade instructions.
 
 ## Notes
 
-- Keep a backup of the PON identity data (LOID, SN, MAC, vendor ID) before touching the flash.
-- No `wpad` is included, matching the image currently on the device. Add `CONFIG_PACKAGE_wpad-openssl=y`
-  to `configs/ung00a.config` if you want to run an access point.
-- Upstream documentation: [README.PonWrt.md](README.PonWrt.md)
+- Back up the PON identity data (LOID, SN, MAC, vendor ID) and the broadband account before flashing.
+- No `wpad` is included. For an access point, add `CONFIG_PACKAGE_wpad-openssl=y` to
+  `configs/ung00a.config` and run the build workflow.
 
-## Credits
-
-[pbs05/ponwrt](https://github.com/pbs05/ponwrt) · [pbs05/uboot-an758x](https://github.com/pbs05/uboot-an758x) ·
-[itsmaiGe/luci-theme-7dollar](https://github.com/itsmaiGe/luci-theme-7dollar) ·
-[ImmortalWrt](https://github.com/immortalwrt/immortalwrt) · [OpenWrt](https://github.com/openwrt/openwrt)
+## License
 
 GPL-2.0. See [COPYING](COPYING).
