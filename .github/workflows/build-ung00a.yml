@@ -129,39 +129,49 @@ jobs:
         run: make download -j"$(nproc)"
 
       # 快速失败：先把 host tools + 交叉工具链编好（正式构建本来也要用，不额外花时间），
-      # 然后立刻单独打包树外的 luci-theme-7dollar 并检查包内载荷。
+      # 然后立刻单独打包两个树外包并检查载荷。
       # 不要跳过 toolchain 直接 make <pkg>/compile —— 那样会死在 libgcc_s.so.* 缺失上。
-      - name: Fast-fail check of out-of-tree theme
+      - name: Fast-fail check of out-of-tree packages
         run: |
           set -o pipefail
           make tools/install toolchain/install -j"$(nproc)" > toolchain.log 2>&1 || {
             echo "::error::tools/toolchain 构建失败"; tail -60 toolchain.log; exit 1; }
-          rm -rf package/luci-theme-7dollar/.built* 2>/dev/null || true
-          if ! make package/luci-theme-7dollar/compile V=s 2>&1 | tee theme.log; then
-            echo "::error::luci-theme-7dollar 打包失败"
-            grep -nE "error|Error [0-9]|ucode|not found|No such file" theme.log | tail -40 || true
-            exit 1
-          fi
-          pkg=$(find bin/packages -name 'luci-theme-7dollar-*.apk' | head -1)
-          if [ -z "$pkg" ]; then
-            echo "::warning::没找到 luci-theme-7dollar 的 apk（继续构建）"
-          else
-            echo "包: $pkg ($(stat -c %s "$pkg") bytes)"
-            # apk v3 包装不了 tar tzf（文件在独立 segment 里），用构建系统生成的 .list 校验载荷
-            lst=$(find build_dir -path '*luci-theme-7dollar*/lib/apk/packages/luci-theme-7dollar.list' | head -1)
-            if [ -n "$lst" ]; then
-              cat "$lst"
-              for f in /www/luci-static/7dollar/cascade.css \
-                       /usr/share/ucode/luci/7dollar.uc \
-                       /usr/share/ucode/luci/template/themes/7dollar/header.ut \
-                       /etc/config/7dollar; do
-                grep -qx "$f" "$lst" || { echo "::error::apk 载荷缺少 $f"; exit 1; }
-              done
-              echo "OK: 主题载荷正确"
-            else
-              echo "::warning::没找到 .list 清单（继续构建）"
+
+          rc=0
+          check_pkg() {  # <package> <expected paths...>
+            local p=$1; shift
+            rm -rf "package/$p/.built"* 2>/dev/null || true
+            if ! make "package/$p/compile" V=s 2>&1 | tee "$p.log"; then
+              echo "::error::$p 打包失败"
+              grep -nE "error|Error [0-9]|not found|No such file" "$p.log" | tail -40 || true
+              rc=1; return
             fi
-          fi
+            local apk; apk=$(find bin/packages -name "$p-*.apk" | head -1)
+            [ -n "$apk" ] || { echo "::error::$p 没有生成 apk"; rc=1; return; }
+            echo "[$p] $apk ($(stat -c %s "$apk") bytes)"
+            # apk v3 包装不了 tar tzf，用构建系统生成的 .list 校验载荷
+            local lst; lst=$(find build_dir -path "*/$p/lib/apk/packages/$p.list" | head -1)
+            [ -n "$lst" ] || { echo "::warning::$p 没有 .list，跳过载荷校验"; return; }
+            cat "$lst"
+            local f
+            for f in "$@"; do
+              grep -qx "$f" "$lst" || { echo "::error::$p 载荷缺少 $f"; rc=1; }
+            done
+          }
+
+          check_pkg luci-theme-7dollar \
+            /www/luci-static/7dollar/cascade.css \
+            /usr/share/ucode/luci/7dollar.uc \
+            /usr/share/ucode/luci/template/themes/7dollar/header.ut \
+            /etc/config/7dollar
+          check_pkg luci-app-airoha-npu \
+            /www/luci-static/resources/view/airoha_npu/status.js \
+            /usr/libexec/rpcd/luci.airoha_npu \
+            /usr/share/luci/menu.d/luci-app-airoha-npu.json \
+            /usr/share/rpcd/acl.d/luci-app-airoha-npu.json
+
+          [ "$rc" -eq 0 ] || exit 1
+          echo "OK: 树外包全部打包通过"
 
       - name: Build firmware
         run: |
@@ -257,7 +267,8 @@ jobs:
           man=$(ls PonWrt-*-UNG00A-manifest.txt)
           head -5 "$man"
           for p in airoha-ponctl airoha-pond kmod-airoha-xpon luci-base \
-                   luci-theme-7dollar luci-theme-bootstrap mwan3 udpxy ttyd ruby bash curl; do
+                   luci-theme-7dollar luci-theme-bootstrap luci-app-airoha-npu \
+                   mwan3 udpxy ttyd ruby bash curl fitblk; do
             grep -qE "^$p( |-|$)" "$man" || { echo "::error::manifest 缺少 $p"; exit 1; }
           done
           # 4) 不该出现的包

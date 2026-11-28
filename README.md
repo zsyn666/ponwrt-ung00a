@@ -26,7 +26,7 @@ Firmware images for the Unionman UNG00A GPON ONT (Airoha AN7581), built from
 | PON | kmod-airoha-xpon, kmod-airoha-en7572, airoha-ponctl, airoha-pond, airoha-pon-debug, luci-app-pon, omci/oam interfaces |
 | Network | kmod-nft-offload, kmod-nf-flow, kmod-tcp-bbr, kmod-wireguard, ppp, ppp-mod-pppoe, iptables-nft, ip6tables-nft, xtables-nft, ipset, miniupnpd-nftables, mwan3, udpxy, luci-app-iptv |
 | Wi-Fi drivers | kmod-cfg80211, kmod-mac80211, kmod-mt76-core, kmod-mt76-connac, kmod-mt7915e, kmod-mt7916-firmware, iw, wireless-regdb, hostapd-common (no wpad) |
-| Web | luci, luci-mod-admin-full, luci-compat, luci-app-firewall, luci-app-package-manager, luci-app-ttyd, luci-app-udpxy, luci-app-upnp, luci-app-mwan3, luci-app-syncdial, luci-app-ramfree, luci-theme-bootstrap, luci-theme-7dollar, Chinese translation |
+| Web | luci, luci-mod-admin-full, luci-compat, luci-app-firewall, luci-app-package-manager, luci-app-ttyd, luci-app-udpxy, luci-app-upnp, luci-app-mwan3, luci-app-syncdial, luci-app-ramfree, luci-app-airoha-npu, luci-theme-bootstrap, luci-theme-7dollar, Chinese translation |
 | Tools | bash, curl, wget-ssl, unzip, lua, ruby (with psych/date/digest/enc/yaml/pstore/stringio/bigdecimal), iperf3, tcpdump, conntrack, ethtool-full, i2c-tools, lscpu, ttyd, fitblk, fit-check-sign, nand-utils, ubi-utils, uboot-envtools, uhttpd |
 
 The image is `sysupgrade.itb` with `KERNEL_IN_UBI`; no factory image is produced.
