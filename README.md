@@ -19,6 +19,12 @@ Unionman UNG00A GPON 光猫（Airoha AN7581）固件，基于
     `airoha_is_valid_gdm_dev()` 以 `-EINVAL` 拒收
 - 新增 LuCI 页面：`luci-app-airoha-npu`（SoC 频率与调频策略、NPU 状态与预留内存、
   Frame Engine 端口计数与 PSE 队列、PPE 流表、PLL 超频）
+  - 跟随 7Dollar 主题：用主题自己的语义变量重绘，浅色/深色自动切换；色块改成圆角标签，
+    流表地址列用等宽字体、数字对齐、隔行底色
+  - 中文化：菜单项、页面内 78 条文案随 LuCI 语言切换（`airoha-npu.zh-cn.lmo` 随主包安装）
+- 修复 LuCI 终端页：`libwebsockets` 从 5.1.0 钉回 4.5.8
+  - 5.1.0 下 ttyd 1.7.7 起 context 后立即 `lws_context_destroy` 并退出，procd 重试 22 次后放弃；
+    4.5.8 是实机上一版固件在用的组合。该库全树只有 ttyd（与未启用的 mosquitto LWS）依赖
 
 ## 硬件
 
