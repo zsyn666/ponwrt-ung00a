@@ -64,6 +64,10 @@ PON 状态
 
 镜像格式为 `sysupgrade.itb`，使用 `KERNEL_IN_UBI`，不产出 factory 镜像。
 
+## Star 触发构建
+
+点击仓库的 Star 会触发一次当前默认分支的固件构建。完成后可在 Actions 对应运行的 Artifacts 中下载镜像，产物保留 30 天。Star 触发的构建不会自动发布 Release。
+
 ## 下载
 
 [Releases](https://github.com/zsyn666/ponwrt-ung00a/releases)
