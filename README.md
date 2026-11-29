@@ -9,14 +9,16 @@ Unionman UNG00A GPON 光猫（Airoha AN7581）固件，基于
 
 ## 更新
 
-- 内核：合入 AN7581 WAN IPv6 PPPoE 硬件流卸载修复（931 / 932）
+- 内核：AN7581 WAN IPv6 PPPoE 硬件流卸载（931–933）
   - 只有 `PPE_PKT_TYPE_BRIDGE` 报文才允许跌入二层子流，IPv6 三层路由报文不再被误绑成
     网桥子流（此前会把 PPPoE Session ID 抹成 `0xf` 并把 PSE_PORT 改写成 NPU 端口 6，直接黑洞）
   - 提交 IPv6 子流时保留 `AIROHA_FOE_MAC_PPPOE_ID`，不再清零 PPPoE 会话号
   - AN7581 的 IPv6 路由条目不再参与未经核实的 NPU 计数改写，避免 NPU 管线卡死
   - WAN MTU0/MTU1 与 PPE 发送帧长增加 16 字节余量，容纳 PPPoE 与双层 VLAN 开销
-  - 网桥主设备（`br-lan`）出口通过 `br_fdb_find_port()` 解析成真实从端口，L3 流表不再被
-    `airoha_is_valid_gdm_dev()` 以 `-EINVAL` 拒收
+  - 驱动在 RCU 读锁下按网桥转发路径把 `br-lan` 解析为真实出口端口，以便建立下行 L3 流表。
+  - IPv6 5T 条目按实际出口源 MAC 分配 PPE 槽位，保留同一字段中的 PPPoE 会话 ID。
+    `/sys/kernel/debug/ppe/ipv6` 提供驱动收到的规则、入队、UNB 回调和绑定结果计数。
+  - fw4 默认允许 IPv4 和 IPv6 进入路由与桥接流表。手动将 `flow_offloading_ipv4_only` 设为 1 可限制为 IPv4。
 - 新增 LuCI 页面：`luci-app-airoha-npu`（SoC 频率与调频策略、NPU 状态与预留内存、
   Frame Engine 端口计数与 PSE 队列、PPE 流表、PLL 超频）
 

@@ -2,20 +2,15 @@
 #
 # luci-app-airoha-npu 的打包规则（本仓库自带，替换上游 Makefile）
 #
-# 上游 Makefile 走 feeds/luci/luci.mk，会做三件对本仓库没好处的事：
-#   - 把 lua/host、luci-base/host、ucode/host 拉成一串主机工具依赖；
-#   - 用 jsmin 处理 status.js（该视图用的是现代 JS，jsmin 是给老 LuCI 写的）；
-#   - 把 po/ 拆成 luci-i18n-* 子包，而这里只需要视图本体。
-# 这个包只有 htdocs/ 与 root/ 两个目录，手写安装规则足够，且装出来的文件与上游一致：
-#   htdocs/*  -> /www/*
-#   root/*    -> /*
+# 安装视图源码和 RPC 文件，用 LuCI 的 po2lmo 编译随应用安装的简中词条。
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-airoha-npu
 PKG_VERSION:=1.0.1
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=Ryan Chen <rchen14b@gmail.com>
+PKG_BUILD_DEPENDS:=luci-base/host
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -46,6 +41,7 @@ define Package/luci-app-airoha-npu/postinst
 endef
 
 define Build/Compile
+	$(STAGING_DIR_HOSTPKG)/bin/po2lmo ./po/zh_Hans/airoha-npu.po $(PKG_BUILD_DIR)/airoha-npu.zh-cn.lmo
 endef
 
 define Package/luci-app-airoha-npu/install
@@ -54,6 +50,8 @@ define Package/luci-app-airoha-npu/install
 	$(INSTALL_DIR) $(1)/
 	cp -pR ./root/. $(1)/
 	chmod 0755 $(1)/usr/libexec/rpcd/luci.airoha_npu
+	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/i18n
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/airoha-npu.zh-cn.lmo $(1)/usr/lib/lua/luci/i18n/
 endef
 
 $(eval $(call BuildPackage,luci-app-airoha-npu))

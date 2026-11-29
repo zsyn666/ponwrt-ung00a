@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # PonWrt UNG00A — 引入树外软件包 / 树内补丁
 #
-# 处理三件事：
+# 处理四件事：
 #   1. luci-theme-7dollar（实机 LuCI 主题，钉 commit 4c66e8e = 1.0.20-r1）
 #   2. luci-app-airoha-npu（SoC/NPU/PPE 状态页，钉 commit 561263e = 1.0.1-r2）
-#   3. fitblk 在树里是 HIDDEN:=1，kconfig 会把 =y 降回 =m → 注掉 HIDDEN
+#   3. ttyd 1.7.7：回移 libwebsockets 5.1 的事件循环修复
+#   4. fitblk 在树里是 HIDDEN:=1，kconfig 会把 =y 降回 =m → 注掉 HIDDEN
 #
 # 两个 LuCI 包都用本仓库 packaging/ 下的打包规则覆盖上游 Makefile：
-# 上游都走 feeds/luci/luci.mk，会拉 lua/host、luci-base/host、ucode/host 这些主机工具依赖，
-# 并会用 jsmin/csstidy 处理现代 JS/CSS（7Dollar 主题和 NPU 视图都是），所以这里只做文件搬运。
+# 保留现代 JS/CSS 源码，NPU 翻译用 luci-base/host 自带的 po2lmo 编译。
 set -euo pipefail
 
 clone_pkg() { # <repo-url> <commit> <target-dir> <display-name>
@@ -64,8 +64,33 @@ cp -f packaging/luci-app-airoha-npu/Makefile "$NPU_DIR/Makefile"
     || { echo "ERROR: NPU 应用缺少 rpcd 后端"; exit 1; }
 [ -f "$NPU_DIR/root/usr/share/luci/menu.d/luci-app-airoha-npu.json" ] \
     || { echo "ERROR: NPU 应用缺少 menu.d"; exit 1; }
+NPU_PATCH=packaging/luci-app-airoha-npu/100-theme-and-i18n.patch
+if patch -d "$NPU_DIR" -p1 --forward --dry-run < "$NPU_PATCH" >/dev/null; then
+    patch -d "$NPU_DIR" -p1 --forward < "$NPU_PATCH"
+elif ! patch -d "$NPU_DIR" -p1 --reverse --force --dry-run < "$NPU_PATCH" >/dev/null; then
+    echo "ERROR: NPU 页面补丁与固定版本不匹配"
+    exit 1
+fi
+cp -pR packaging/luci-app-airoha-npu/po/. "$NPU_DIR/po/"
 grep -E '^(PKG_NAME|PKG_VERSION|PKG_RELEASE):=' "$NPU_DIR/Makefile"
 echo "[OK] NPU 状态页就位"
+
+# ---------------------------------------------------------------- ttyd
+TTYD_DIR=feeds/packages/utils/ttyd
+TTYD_PATCH=packaging/ttyd/110-run-libuv-loop-directly.patch
+if [ ! -f "$TTYD_DIR/Makefile" ]; then
+    echo "ERROR: ttyd 缺少 feed 打包规则，请先安装 feeds"
+    exit 1
+fi
+if grep -qxF 'PKG_VERSION:=1.7.7' "$TTYD_DIR/Makefile"; then
+    # 上游 feed 可能已经带有同一修复，避免对同一行应用两次。
+    if ! grep -qsF '+  uv_run(server->loop, UV_RUN_DEFAULT);' "$TTYD_DIR"/patches/*.patch; then
+        mkdir -p "$TTYD_DIR/patches"
+        install -m 0644 "$TTYD_PATCH" "$TTYD_DIR/patches/"
+    fi
+    sed -i 's/^PKG_RELEASE:=1$/PKG_RELEASE:=2/' "$TTYD_DIR/Makefile"
+    echo "[OK] ttyd 1.7.7 已包含 libuv 事件循环修复"
+fi
 
 # ------------------------------------------------------------ fitblk 可安装化
 # package/utils/fitblk 在树里是 HIDDEN:=1，kconfig 会把 CONFIG_PACKAGE_fitblk=y
