@@ -37,23 +37,19 @@ Unionman UNG00A GPON 光猫（Airoha AN7581）固件，基于
 
 首页概览
 
-![首页概览](docs/screenshots/dashboard.jpg)
+![首页概览](docs/screenshots/dashboard.png)
 
 接口状态
 
-![接口状态](docs/screenshots/interfaces.jpg)
+![接口状态](docs/screenshots/interfaces.png)
 
 PON 状态
 
-![PON 状态](docs/screenshots/pon-status.jpg)
-
-SoC 与 NPU 状态
-
-![SoC 与 NPU 状态](docs/screenshots/npu-status.jpg)
+![PON 状态](docs/screenshots/pon-status.png)
 
 登录页
 
-![登录页](docs/screenshots/login.jpg)
+![登录页](docs/screenshots/login.png)
 
 ## 软件包
 

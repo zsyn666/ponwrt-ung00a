@@ -3,15 +3,12 @@
 #
 # 处理四件事：
 #   1. luci-theme-7dollar（实机 LuCI 主题，钉 commit 4c66e8e = 1.0.20-r1）
-#   2. luci-app-airoha-npu（SoC/NPU/PPE 状态页，钉 commit 561263e = 1.0.1-r3，
-#      外加本仓库的 7Dollar 深色适配 + 中文翻译补丁）
-#   3. fitblk 在树里是 HIDDEN:=1，kconfig 会把 =y 降回 =m → 注掉 HIDDEN
-#   4. libwebsockets 5.1.0 把 ttyd 1.7.7 打挂（起 context 后立即 destroy、procd 重试
-#      22 次放弃）→ 把该库钉回实机在跑的 4.5.8
+#   2. luci-app-airoha-npu（SoC/NPU/PPE 状态页，钉 commit 561263e = 1.0.1-r2）
+#   3. ttyd 1.7.7：回移 libwebsockets 5.1 的事件循环修复
+#   4. fitblk 在树里是 HIDDEN:=1，kconfig 会把 =y 降回 =m → 注掉 HIDDEN
 #
 # 两个 LuCI 包都用本仓库 packaging/ 下的打包规则覆盖上游 Makefile：
-# 上游都走 feeds/luci/luci.mk，会拉 lua/host、luci-base/host、ucode/host 这些主机工具依赖，
-# 并会用 jsmin/csstidy 处理现代 JS/CSS（7Dollar 主题和 NPU 视图都是），所以这里只做文件搬运。
+# 保留现代 JS/CSS 源码，NPU 翻译用 luci-base/host 自带的 po2lmo 编译。
 set -euo pipefail
 
 clone_pkg() { # <repo-url> <commit> <target-dir> <display-name>
@@ -67,20 +64,33 @@ cp -f packaging/luci-app-airoha-npu/Makefile "$NPU_DIR/Makefile"
     || { echo "ERROR: NPU 应用缺少 rpcd 后端"; exit 1; }
 [ -f "$NPU_DIR/root/usr/share/luci/menu.d/luci-app-airoha-npu.json" ] \
     || { echo "ERROR: NPU 应用缺少 menu.d"; exit 1; }
-# 深色适配 + 中文翻译：上游没有，本仓库补。幂等性靠 marker 判断，
-# 因为 clone_pkg 在本目录已存在时会直接返回，补丁不能重复打。
-NPU_JS="$NPU_DIR/htdocs/luci-static/resources/view/airoha_npu/status.js"
-if ! grep -q "7Dollar 主题适配" "$NPU_JS"; then
-    echo "--> 应用 NPU 页主题/翻译补丁"
-    patch -p1 -d "$NPU_DIR" -i "$PWD/packaging/luci-app-airoha-npu/0001-7dollar-dark-mode-and-i18n.patch"
+NPU_PATCH=packaging/luci-app-airoha-npu/100-theme-and-i18n.patch
+if patch -d "$NPU_DIR" -p1 --forward --dry-run < "$NPU_PATCH" >/dev/null; then
+    patch -d "$NPU_DIR" -p1 --forward < "$NPU_PATCH"
+elif ! patch -d "$NPU_DIR" -p1 --reverse --force --dry-run < "$NPU_PATCH" >/dev/null; then
+    echo "ERROR: NPU 页面补丁与固定版本不匹配"
+    exit 1
 fi
-grep -q "7Dollar 主题适配" "$NPU_JS" || { echo "ERROR: 主题补丁未生效"; exit 1; }
-grep -q "data-theme" "$NPU_JS" || { echo "ERROR: 深色适配缺失"; exit 1; }
-[ -f "$NPU_DIR/po/zh_Hans/luci-app-airoha-npu.po" ] || { echo "ERROR: 中文翻译缺失"; exit 1; }
-grep -c '^msgid' "$NPU_DIR/po/zh_Hans/luci-app-airoha-npu.po" | xargs echo "    中文字符串:"
-
+cp -pR packaging/luci-app-airoha-npu/po/. "$NPU_DIR/po/"
 grep -E '^(PKG_NAME|PKG_VERSION|PKG_RELEASE):=' "$NPU_DIR/Makefile"
 echo "[OK] NPU 状态页就位"
+
+# ---------------------------------------------------------------- ttyd
+TTYD_DIR=feeds/packages/utils/ttyd
+TTYD_PATCH=packaging/ttyd/110-run-libuv-loop-directly.patch
+if [ ! -f "$TTYD_DIR/Makefile" ]; then
+    echo "ERROR: ttyd 缺少 feed 打包规则，请先安装 feeds"
+    exit 1
+fi
+if grep -qxF 'PKG_VERSION:=1.7.7' "$TTYD_DIR/Makefile"; then
+    # 上游 feed 可能已经带有同一修复，避免对同一行应用两次。
+    if ! grep -qsF '+  uv_run(server->loop, UV_RUN_DEFAULT);' "$TTYD_DIR"/patches/*.patch; then
+        mkdir -p "$TTYD_DIR/patches"
+        install -m 0644 "$TTYD_PATCH" "$TTYD_DIR/patches/"
+    fi
+    sed -i 's/^PKG_RELEASE:=1$/PKG_RELEASE:=2/' "$TTYD_DIR/Makefile"
+    echo "[OK] ttyd 1.7.7 已包含 libuv 事件循环修复"
+fi
 
 # ------------------------------------------------------------ fitblk 可安装化
 # package/utils/fitblk 在树里是 HIDDEN:=1，kconfig 会把 CONFIG_PACKAGE_fitblk=y
@@ -93,27 +103,3 @@ fi
 grep -q "^  # HIDDEN:=1  # ung00a build installs fitblk" "$FITBLK_MK" \
     || { echo "ERROR: fitblk Makefile 补丁失败（上游可能改版）"; grep -n HIDDEN "$FITBLK_MK"; exit 1; }
 echo "[OK] fitblk 已可被选入镜像"
-
-# --------------------------------------------------- libwebsockets 降级到 4.5.8
-# 树里的 libwebsockets 5.1.0 与 ttyd 1.7.7 不兼容：ttyd 起 context 后立刻
-# "lws_context_destroy: initiated" 并 exit 1，procd 重试 22 次后放弃，
-# 结果只有 LuCI 终端页挂掉。实机（旧固件）跑的是 ttyd 1.7.7 + libwebsockets 4.5.8，
-# 所以这里把库钉回 4.5.8，并把 ABI_VERSION 去掉（4.5.8 时代包名没有 ABI 后缀，
-# 实机上的包名就是 libwebsockets-full）。
-LWS_MK=feeds/packages/libs/libwebsockets/Makefile
-LWS_VER=4.5.8
-LWS_HASH=b6ade658f4af3a823d0dc806ae5ef0623f0f4f5e2aeb895a0f77c4783840c30e
-if [ -f "$LWS_MK" ]; then
-    cur=$(sed -n 's/^PKG_VERSION:=//p' "$LWS_MK" | head -1)
-    if [ "$cur" != "$LWS_VER" ]; then
-        echo "--> libwebsockets $cur -> $LWS_VER（ttyd 兼容）"
-        sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=$LWS_VER/" "$LWS_MK"
-        sed -i "s/^PKG_HASH:=.*/PKG_HASH:=$LWS_HASH/" "$LWS_MK"
-        sed -i '/^  *ABI_VERSION:=/d' "$LWS_MK"
-        # 5.x 才有的 QUIC/HTTP3 开关，4.5.8 的 CMake 不认识，留着只会刷 warning
-        sed -i '/LWS_ROLE_QUIC/d; /LWS_WITH_HTTP3/d' "$LWS_MK"
-    fi
-    grep -q "^PKG_VERSION:=$LWS_VER" "$LWS_MK" || { echo "ERROR: libwebsockets 降级失败"; exit 1; }
-    if grep -q "ABI_VERSION" "$LWS_MK"; then echo "ERROR: ABI_VERSION 未清掉"; exit 1; fi
-    echo "[OK] libwebsockets 已钉在 $LWS_VER"
-fi

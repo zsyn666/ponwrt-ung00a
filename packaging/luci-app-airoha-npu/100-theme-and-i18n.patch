@@ -1,0 +1,476 @@
+diff --git a/htdocs/luci-static/resources/view/airoha_npu/status.js b/htdocs/luci-static/resources/view/airoha_npu/status.js
+index c8d86ff..60ee35b 100644
+--- a/htdocs/luci-static/resources/view/airoha_npu/status.js
++++ b/htdocs/luci-static/resources/view/airoha_npu/status.js
+@@ -12,54 +12,99 @@ var callSetGovernor = rpc.declare({ object: 'luci.airoha_npu', method: 'setGover
+ var callSetMaxFreq = rpc.declare({ object: 'luci.airoha_npu', method: 'setMaxFreq', params: ['freq'] });
+ var callSetOverclock = rpc.declare({ object: 'luci.airoha_npu', method: 'setOverclock', params: ['freq_mhz'] });
+ 
+-/*
+- * Every colour below comes from the custom properties LuCI themes export,
+- * with a literal fallback for a theme that does not define one. That is what
+- * makes the page follow the active theme, including its dark mode and its
+- * palette variants, without this file knowing which theme is running.
+- *
+- * Text that sits on a filled surface takes its ink from the matching
+- * --on-*-color, because a hardcoded white fails against half of the dark
+- * fills, and a chip with no status colour is drawn as an outline rather than
+- * invented as a filled pair the tier makes no promise about. Nothing is
+- * declared on :root and every selector carries the package prefix, so the
+- * sheet cannot reach another application's page.
+- */
+-var viewCSS = '\
+-.airoha-npu-card{background:var(--background-color-high,#fff);border:1px solid var(--border-color-medium,#d0d0d0);border-radius:8px;padding:14px;transition:border-color .3s}\
+-.airoha-npu-card-active{border-color:var(--primary-color-medium,#2196f3)}\
+-.airoha-npu-title{font-weight:bold;font-size:14px;color:var(--text-color-highest,#111)}\
+-.airoha-npu-muted{color:var(--text-color-medium,#666)}\
+-.airoha-npu-text{color:var(--text-color-high,#222)}\
+-.airoha-npu-label{font-size:11px;color:var(--text-color-medium,#666)}\
+-.airoha-npu-ok{color:var(--success-color-medium,#4caf50)}\
+-.airoha-npu-warn{color:var(--warn-color-medium,#ff9800)}\
+-.airoha-npu-error{color:var(--error-color-medium,#f44336)}\
+-.airoha-npu-idle{color:var(--text-color-medium,#666)}\
+-.airoha-npu-dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}\
+-.airoha-npu-chip{padding:1px 7px;border-radius:3px;font-size:10px;font-weight:600;text-transform:uppercase}\
+-.airoha-npu-chip-on{background:var(--success-color-high,#2e7d32);color:var(--on-success-color,#fff)}\
+-.airoha-npu-chip-npu{background:var(--primary-color-high,#1565c0);color:var(--on-primary-color,#fff)}\
+-.airoha-npu-chip-off{background:none;border:1px solid var(--border-color-medium,#d0d7de);color:var(--text-color-medium,#666)}\
+-.airoha-npu-bar-track{background:var(--border-color-medium,#d0d7de);border-radius:4px;overflow:hidden}\
+-.airoha-npu-bar-fill{height:100%;border-radius:4px;transition:width .5s}\
+-.airoha-npu-bar-ok{background:var(--success-color-high,#2e7d32)}\
+-.airoha-npu-bar-warn{background:var(--warn-color-high,#e65100)}\
+-.airoha-npu-bar-error{background:var(--error-color-high,#c62828)}\
+-.airoha-npu-bar-idle{background:var(--border-color-high,#9aa4ad)}\
+-.airoha-npu-freq-value{font-weight:bold;font-size:13px;color:var(--text-color-highest,#111);margin-bottom:4px}\
+-.airoha-npu-freq-row{display:flex;align-items:center;gap:10px}\
+-.airoha-npu-freq-track{flex:1;width:100%;max-width:350px;height:12px}\
+-.airoha-npu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:10px;align-items:start}\
+-.airoha-npu-band-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}\
+-.airoha-npu-pse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}\
+-.airoha-npu-pse-cell{background:var(--background-color-high,#fff);border:1px solid var(--border-color-medium,#d0d0d0);border-radius:5px;padding:6px 8px;font-size:12px}\
+-.airoha-npu-pse-cell-drop{border-color:var(--error-color-medium,#f44336)}\
+-';
++// 7Dollar and Bootstrap expose different theme tokens. Keep the aliases local
++// to the view so a palette or dark-mode change updates the page immediately.
++var viewCSS = `
++.airoha-npu-view {
++	--npu-surface: var(--surface-2, var(--background-color-medium, Canvas));
++	--npu-line: var(--line, var(--border-color-medium, GrayText));
++	--npu-ink: var(--ink, var(--text-color-highest, CanvasText));
++	--npu-muted: var(--ink-2, var(--text-color-high, CanvasText));
++	--npu-accent: var(--accent, var(--primary-color-medium, Highlight));
++	--npu-ok: var(--ok, var(--success-color-medium, #388348));
++	--npu-warn: var(--warn, var(--warn-color-medium, #a65900));
++	--npu-error: var(--bad, var(--error-color-medium, #c33636));
++	min-width: 0;
++}
++.airoha-npu-card, .airoha-npu-pse-cell {
++	min-width: 0;
++	background: var(--npu-surface);
++	border: 1px solid var(--npu-line);
++	border-radius: var(--r-sm, 8px);
++}
++.airoha-npu-card { padding: 14px; }
++.airoha-npu-card-active { border-color: color-mix(in srgb, var(--npu-accent) 48%, var(--npu-line)); }
++.airoha-npu-pse-cell { padding: 6px 8px; font-size: 12px; }
++.airoha-npu-card .airoha-npu-pse-cell { background: transparent; }
++.airoha-npu-pse-cell-drop { border-color: var(--npu-error); }
++.airoha-npu-title { font-weight: 600; font-size: 14px; color: var(--npu-ink); }
++.airoha-npu-text { color: var(--npu-ink); }
++.airoha-npu-muted, .airoha-npu-idle, .airoha-npu-label { color: var(--npu-muted); }
++.airoha-npu-label { font-size: 12px; }
++.airoha-npu-ok { color: var(--npu-ok); }
++.airoha-npu-warn { color: var(--npu-warn); }
++.airoha-npu-error { color: var(--npu-error); }
++.airoha-npu-dot { flex: 0 0 7px; height: 7px; border-radius: 50%; background: currentColor; }
++.airoha-npu-chip {
++	display: inline-block;
++	padding: 1px 7px;
++	border: 1px solid var(--npu-line);
++	border-radius: 999px;
++	font-size: 12px;
++	font-weight: 600;
++	overflow-wrap: anywhere;
++}
++.airoha-npu-chip-on { color: var(--npu-ok); background: var(--ok-soft, transparent); }
++.airoha-npu-chip-npu { color: var(--npu-ink); background: var(--accent-soft, transparent); }
++.airoha-npu-chip-off { color: var(--npu-muted); }
++.airoha-npu-bar-track { background: var(--npu-line); border-radius: 999px; overflow: hidden; }
++.airoha-npu-bar-fill { height: 100%; border-radius: inherit; transition: width .5s; }
++.airoha-npu-bar-ok { background: var(--npu-ok); }
++.airoha-npu-bar-warn { background: var(--npu-warn); }
++.airoha-npu-bar-error { background: var(--npu-error); }
++.airoha-npu-bar-idle { background: var(--npu-muted); }
++.airoha-npu-freq-value { font-weight: 600; color: var(--npu-ink); margin-bottom: 4px; }
++.airoha-npu-freq-row { display: flex; align-items: center; gap: 8px; }
++.airoha-npu-freq-track { flex: 1; min-width: 8px; max-width: 350px; height: 8px; }
++.airoha-npu-grid, .airoha-npu-band-grid, .airoha-npu-pse-grid {
++	display: grid;
++	grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--npu-column)), 1fr));
++	gap: 8px;
++}
++.airoha-npu-grid { --npu-column: 190px; margin-bottom: 10px; }
++.airoha-npu-band-grid { --npu-column: 145px; }
++.airoha-npu-pse-grid { --npu-column: 120px; }
++.airoha-npu-card-line { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
++.airoha-npu-view .airoha-npu-details { table-layout: fixed; }
++.airoha-npu-details .td { overflow-wrap: anywhere; }
++.airoha-npu-details .td:first-child { width: 35%; }
++.airoha-npu-details select { width: 100%; min-width: 0; }
++.airoha-npu-oc { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
++.airoha-npu-oc input { width: 6em; max-width: 100%; }
++.airoha-npu-oc .airoha-npu-muted:last-child { flex-basis: 100%; font-size: 85%; }
++.airoha-npu-flow-scroll { max-width: 100%; overflow-x: auto; }
++.airoha-npu-flow-scroll .table { min-width: 39rem; table-layout: fixed; margin-bottom: 0; }
++.airoha-npu-flow-scroll .th:nth-child(1), .airoha-npu-flow-scroll .th:nth-child(2) { width: 11%; }
++.airoha-npu-flow-scroll .th:nth-child(3) { width: 14%; }
++.airoha-npu-flow-address {
++	font-family: var(--mono, var(--font-mono, monospace));
++	font-size: .9em;
++	overflow-wrap: anywhere;
++}
++`;
+ 
+ /* ── Helpers ── */
+ var bandNames = ['2.4 GHz', '5 GHz', '6 GHz'];
+ 
++var governorLabels = {
++	conservative: _('Conservative'),
++	ondemand: _('On demand'),
++	userspace: _('Userspace'),
++	powersave: _('Power saving'),
++	performance: _('Performance'),
++	schedutil: _('Scheduler based')
++};
++
+ var psePortMap = [
+ 	'CDM1', 'GDM1', 'GDM2', 'GDM3', 'PPE1', 'CDM2', 'CDM3', 'CDM4', 'PPE2', 'GDM4'
+ ];
+@@ -115,14 +160,15 @@ function retryPct(s) {
+ function renderBandChip(band, txQ, stats) {
+ 	var name = bandNames[band] || _('Band %d').format(band);
+ 	var h = bandHealth(stats);
+-	var type = txQ ? txQ.type : '?';
++	var type = txQ && txQ.type;
++	var typeLabel = type ? type.toUpperCase() : _('N/A');
+ 
+ 	return E('div', { 'class': 'airoha-npu-pse-cell' }, [
+-		E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px' }, [
++		E('div', { 'class': 'airoha-npu-card-line', 'style': 'margin-bottom:6px' }, [
+ 			E('span', { 'class': 'airoha-npu-title', 'style': 'font-size:13px' }, name),
+-			E('span', { 'class': 'airoha-npu-chip '+(type==='npu'?'airoha-npu-chip-npu':'airoha-npu-chip-off'), 'style': 'font-size:9px' }, type.toUpperCase())
++			E('span', { 'class': 'airoha-npu-chip '+(type==='npu'?'airoha-npu-chip-npu':'airoha-npu-chip-off') }, typeLabel)
+ 		]),
+-		E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, [
++		E('div', { 'class': 'airoha-npu-card-line' }, [
+ 			E('span', { 'class': 'airoha-npu-'+h.cls, 'style': 'display:flex;align-items:center;gap:4px;font-weight:500' }, [
+ 				E('span', { 'class': 'airoha-npu-dot' }),
+ 				E('span', {}, h.text)
+@@ -135,17 +181,18 @@ function renderBandChip(band, txQ, stats) {
+ 
+ /* ── Frame Engine Diagram (with WiFi bands, NPU, PPE flows) ── */
+ function renderFeDiagram(fe, ti, st) {
+-	if (!fe || fe.error) return E('div', { 'class': 'airoha-npu-muted' }, _('devmem is not available on this build'));
++	if (!fe || !Array.isArray(fe.pse_ports))
++		return E('p', { 'class': 'airoha-npu-muted' }, _('Frame Engine data is unavailable.'));
+ 	ti = ti || {}; st = st || {};
+ 
+-	var ports = Array.isArray(fe.pse_ports) ? fe.pse_ports : [];
++	var ports = fe.pse_ports;
+ 
+ 	// Helper: GDM card
+ 	function gdmCard(key, name, label, pse) {
+ 		var d = fe[key] || {};
+ 		var active = d.tx > 0 || d.rx > 0;
+ 		return E('div', { 'class': 'airoha-npu-card' + (active ? ' airoha-npu-card-active' : '') }, [
+-			E('div', { 'style': 'display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px' }, [
++			E('div', { 'class': 'airoha-npu-card-line', 'style': 'margin-bottom:2px' }, [
+ 				E('span', { 'class': 'airoha-npu-title' }, name),
+ 				E('span', { 'class': 'airoha-npu-label' }, pse)
+ 			]),
+@@ -169,7 +216,7 @@ function renderFeDiagram(fe, ti, st) {
+ 		// Here a high share is the good case: it is traffic the CPU never saw.
+ 		var barCls = total === 0 ? 'idle' : parseFloat(pct) > 80 ? 'ok' : parseFloat(pct) > 50 ? 'warn' : 'error';
+ 		return E('div', { 'class': 'airoha-npu-card' }, [
+-			E('div', { 'style': 'display:flex;justify-content:space-between;gap:8px;margin-bottom:4px' }, [
++			E('div', { 'class': 'airoha-npu-card-line', 'style': 'margin-bottom:4px' }, [
+ 				E('span', { 'class': 'airoha-npu-title', 'style': 'font-size:13px' }, name+' '+pse),
+ 				E('span', { 'class': 'airoha-npu-label' }, label)
+ 			]),
+@@ -177,7 +224,7 @@ function renderFeDiagram(fe, ti, st) {
+ 			E('div', { 'class': 'airoha-npu-bar-track', 'style': 'height:6px' }, [
+ 				E('div', { 'class': 'airoha-npu-bar-fill airoha-npu-bar-'+barCls, 'style': 'width:'+pct+'%' })
+ 			]),
+-			E('div', { 'style': 'display:flex;justify-content:space-between;gap:6px;font-size:11px;margin-top:4px' }, [
++			E('div', { 'style': 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:11px;margin-top:4px' }, [
+ 				E('span', { 'class': 'airoha-npu-muted' }, _('CPU: %s').format(fmtK(d.rx_cpu||0))),
+ 				E('span', { 'class': 'airoha-npu-muted' }, _('HWF: %s').format(fmtK(d.rx_hwf||0))),
+ 				E('span', { 'class': 'airoha-npu-muted' }, _('TX: %s').format(fmtK(d.tx||0)))
+@@ -192,13 +239,13 @@ function renderFeDiagram(fe, ti, st) {
+ 	// CDM4/WDMA + WiFi bands grouped
+ 	var p7 = ports[7] || { iq: 0, oq: 0, drops: 0 };
+ 	var cdm4WiFi = E('div', { 'class': 'airoha-npu-card' }, [
+-		E('div', { 'style': 'display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px' }, [
++		E('div', { 'class': 'airoha-npu-card-line', 'style': 'margin-bottom:2px' }, [
+ 			E('span', { 'class': 'airoha-npu-title' }, 'CDM4 / WDMA'),
+ 			E('span', { 'class': 'airoha-npu-label' }, _('P7 WiFi DMA'))
+ 		]),
+ 		E('div', { 'style': 'display:flex;gap:12px;font-size:11px;margin-bottom:8px' }, [
+-			E('span', { 'class': 'airoha-npu-muted' }, 'IQ '+p7.iq),
+-			E('span', { 'class': 'airoha-npu-muted' }, 'OQ '+p7.oq),
++			E('span', { 'class': 'airoha-npu-muted' }, _('IQ %d').format(p7.iq)),
++			E('span', { 'class': 'airoha-npu-muted' }, _('OQ %d').format(p7.oq)),
+ 			p7.drops > 0 ? E('span', { 'class': 'airoha-npu-error' }, _('Drop %s').format(fmtK(p7.drops))) : null
+ 		].filter(Boolean)),
+ 		// WiFi bands inside
+@@ -208,32 +255,23 @@ function renderFeDiagram(fe, ti, st) {
+ 	// NPU indicator
+ 	var npuActive = st.npu_loaded;
+ 	var npuCard = E('div', { 'class': 'airoha-npu-card' + (npuActive ? ' airoha-npu-card-active' : '') }, [
+-		E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px' }, [
++		E('div', { 'class': 'airoha-npu-card-line', 'style': 'margin-bottom:4px' }, [
+ 			E('span', { 'class': 'airoha-npu-title' }, 'NPU'),
+-			E('span', { 'class': 'airoha-npu-chip '+(npuActive?'airoha-npu-chip-on':'airoha-npu-chip-off') }, npuActive ? _('Active') : _('Off'))
++			E('span', { 'class': 'airoha-npu-chip '+(npuActive?'airoha-npu-chip-on':'airoha-npu-chip-off') }, npuActive ? _('NPU running') : _('NPU inactive'))
+ 		]),
+ 		E('div', { 'class': 'airoha-npu-label', 'style': 'margin-bottom:4px' }, _('8x RISC-V via PCIe RAM')),
+-		E('div', { 'style': 'font-size:11px' }, [
+-			E('span', { 'class': 'airoha-npu-muted' }, _('Manages: ')),
+-			E('span', { 'class': 'airoha-npu-text' }, _('PPE init, WDMA rings, flow stats'))
+-		])
++		E('div', { 'class': 'airoha-npu-muted' }, _('Manages PPE initialization, WDMA rings and flow statistics'))
+ 	]);
+ 
+ 	// PPE engines with flow count
+ 	var ppeCard = E('div', { 'class': 'airoha-npu-card airoha-npu-card-active' }, [
+-		E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px' }, [
++		E('div', { 'class': 'airoha-npu-card-line', 'style': 'margin-bottom:4px' }, [
+ 			E('span', { 'class': 'airoha-npu-title' }, _('PPE Engines')),
+ 			E('span', { 'class': 'airoha-npu-label' }, 'P4 + P8')
+ 		]),
+ 		E('div', { 'style': 'display:flex;gap:16px;font-size:12px' }, [
+-			E('span', {}, [
+-				E('span', { 'class': 'airoha-npu-muted' }, _('Bound ')),
+-				E('span', { 'class': 'airoha-npu-text', 'style': 'font-weight:bold' }, (st.offload_bound||0).toString())
+-			]),
+-			E('span', {}, [
+-				E('span', { 'class': 'airoha-npu-muted' }, _('Total ')),
+-				E('span', { 'class': 'airoha-npu-text' }, (st.offload_total||0).toString())
+-			])
++			E('span', { 'class': 'airoha-npu-text' }, _('Bound: %d').format(st.offload_bound || 0)),
++			E('span', { 'class': 'airoha-npu-muted' }, _('Total: %d').format(st.offload_total || 0))
+ 		])
+ 	]);
+ 
+@@ -247,10 +285,10 @@ function renderFeDiagram(fe, ti, st) {
+ 		var drop = p.drops > 0;
+ 		return E('div', { 'class': 'airoha-npu-pse-cell' + (drop ? ' airoha-npu-pse-cell-drop' : '') }, [
+ 			E('div', { 'class': 'airoha-npu-text', 'style': 'font-weight:600;font-size:11px' }, ('P'+p.port+' '+name).trim()),
+-			E('div', { 'style': 'display:flex;gap:8px;font-size:11px;margin-top:2px' }, [
+-				E('span', { 'class': 'airoha-npu-muted' }, 'IQ '+p.iq),
+-				E('span', { 'class': 'airoha-npu-muted' }, 'OQ '+p.oq),
+-				drop ? E('span', { 'class': 'airoha-npu-error' }, fmtK(p.drops)) : null
++			E('div', { 'style': 'display:flex;flex-wrap:wrap;gap:4px 8px;font-size:11px;margin-top:2px' }, [
++				E('span', { 'class': 'airoha-npu-muted' }, _('IQ %d').format(p.iq)),
++				E('span', { 'class': 'airoha-npu-muted' }, _('OQ %d').format(p.oq)),
++				drop ? E('span', { 'class': 'airoha-npu-error' }, _('Drop %s').format(fmtK(p.drops))) : null
+ 			].filter(Boolean))
+ 		]);
+ 	});
+@@ -258,7 +296,7 @@ function renderFeDiagram(fe, ti, st) {
+ 	return E('div', {}, [
+ 		// PSE buffer bar
+ 		E('div', { 'class': 'airoha-npu-card', 'style': 'margin-bottom:10px' }, [
+-			E('div', { 'style': 'display:flex;justify-content:space-between;gap:8px;margin-bottom:4px' }, [
++			E('div', { 'class': 'airoha-npu-card-line', 'style': 'margin-bottom:4px' }, [
+ 				E('span', { 'class': 'airoha-npu-title', 'style': 'font-size:13px' }, _('PSE Shared Buffer')),
+ 				E('span', { 'class': 'airoha-npu-muted', 'style': 'font-size:12px' }, _('%d used / %d free (%s%%)').format(fe.pse_used||0, fe.pse_free||0, pseP))
+ 			]),
+@@ -304,7 +342,7 @@ function freqBarPct(s, min) {
+ }
+ 
+ function freqBarLabel(s, pll) {
+-	return s.oc ? (pll+' MHz (OC)') : fmtFreq(s.freq);
++	return s.oc ? _('%d MHz (overclocked)').format(pll) : fmtFreq(s.freq);
+ }
+ 
+ function renderFreqBar(hw, min, max, pll) {
+@@ -342,14 +380,17 @@ function updateFreqBar(hw, min, max, pll) {
+ function renderGovSelect(avail, active) {
+ 	var gs = (avail||'').trim().split(/\s+/).filter(Boolean);
+ 	if (!gs.length) return E('span',{},_('N/A'));
+-	return E('select', { 'id':'airoha-npu-governor-select','class':'cbi-input-select','style':'min-width:140px','change':function(ev){
++	return E('select', { 'id':'airoha-npu-governor-select','aria-label':_('Governor'),'class':'cbi-input-select','change':function(ev){
+ 		var sel=ev.target; sel.disabled=true;
+ 		callSetGovernor(sel.value).then(function(r){
+ 			if(r&&r.error) ui.addNotification(null,E('p',{},_('Error: %s').format(r.error)),'error');
+ 		}).catch(function(e){
+ 			ui.addNotification(null,E('p',{},_('Could not set the governor: %s').format(e.message)),'error');
+ 		}).then(function(){ sel.disabled=false; });
+-	}}, gs.map(function(g){return E('option',{'value':g,'selected':g===active?'':null},g);}));
++	}}, gs.map(function(g) {
++		return E('option', { 'value':g, 'selected':g===active?'':null },
++			Object.prototype.hasOwnProperty.call(governorLabels, g) ? governorLabels[g] : g);
++	}));
+ }
+ 
+ function renderMaxFreqSelect(avail, cur) {
+@@ -363,7 +404,7 @@ function renderMaxFreqSelect(avail, cur) {
+ 		fs.push(String(parseInt(cur)));
+ 		fs.sort(function(a,b){ return parseInt(a)-parseInt(b); });
+ 	}
+-	return E('select', { 'id':'airoha-npu-maxfreq-select','class':'cbi-input-select','style':'min-width:140px','change':function(ev){
++	return E('select', { 'id':'airoha-npu-maxfreq-select','aria-label':_('Max Frequency'),'class':'cbi-input-select','change':function(ev){
+ 		var sel=ev.target; sel.disabled=true;
+ 		callSetMaxFreq(parseInt(sel.value)).then(function(r){
+ 			if(r&&r.error) ui.addNotification(null,E('p',{},_('Error: %s').format(r.error)),'error');
+@@ -427,8 +468,8 @@ function renderOcControls(soc, ocMin, ocMax) {
+ 	ocMin = parseInt(ocMin) || 500;
+ 	ocMax = parseInt(ocMax) || 1600;
+ 
+-	var inp = E('input',{'id':'airoha-npu-oc-input','type':'number','min':String(ocMin),'max':String(ocMax),'step':'50','value':String(Math.min(OC_TESTED_MHZ, ocMax)),'class':'cbi-input-text','style':'width:100px'});
+-	var btn = E('button',{'class':'cbi-button cbi-button-action','style':'margin-left:8px','click':function(){
++	var inp = E('input',{'id':'airoha-npu-oc-input','type':'number','min':String(ocMin),'max':String(ocMax),'step':'50','value':String(Math.min(OC_TESTED_MHZ, ocMax)),'class':'cbi-input-text','aria-label':_('Overclock frequency (MHz)')});
++	var btn = E('button',{'class':'cbi-button cbi-button-action','click':function(){
+ 		var f=parseInt(inp.value);
+ 		if(isNaN(f)||f<ocMin||f>ocMax){ui.addNotification(null,E('p',{},_('The frequency must be between %d and %d MHz').format(ocMin,ocMax)),'error');return;}
+ 		if(f>OC_TESTED_MHZ)
+@@ -436,19 +477,43 @@ function renderOcControls(soc, ocMin, ocMax) {
+ 		else
+ 			applyOverclock(btn,f);
+ 	}},_('Apply'));
+-	return E('div',{'style':'display:flex;align-items:center;gap:8px;flex-wrap:wrap'},[
++	return E('div',{'class':'airoha-npu-oc'},[
+ 		inp, E('span',{'class':'airoha-npu-muted'},'MHz'), btn,
+-		E('span',{'class':'airoha-npu-muted','style':'font-size:85%;margin-left:8px'},_('Direct PLL write, %d-%d MHz. Tested up to %d MHz.').format(ocMin,ocMax,OC_TESTED_MHZ))
++		E('span',{'class':'airoha-npu-muted'},_('Direct PLL write, %d-%d MHz. Tested up to %d MHz.').format(ocMin,ocMax,OC_TESTED_MHZ))
+ 	]);
+ }
+ 
++function renderNpuStatus(st) {
++	var running = st.npu_loaded;
++	var label = running ? _('NPU running') : _('NPU inactive');
++	if (running && st.npu_device)
++		label = _('NPU running (%s)').format(st.npu_device);
++	return E('span', { 'class': 'airoha-npu-chip ' + (running ? 'airoha-npu-chip-on' : 'airoha-npu-chip-off') }, label);
++}
++
+ /* ── PPE Table ── */
+ function renderPpeRows(entries) {
+-	return entries.slice(0,100).map(function(e) {
+-		var eth = e.eth||''; if(eth==='00:00:00:00:00:00->00:00:00:00:00:00') eth='-';
+-		return E('tr',{'class':'tr'},[
+-			E('td',{'class':'td'},e.index), E('td',{'class':'td'},E('span',{'class':e.state==='BND'?'label-success':''},e.state)),
+-			E('td',{'class':'td'},e.type), E('td',{'class':'td'},e.orig||'-'), E('td',{'class':'td'},e.new_flow||'-'), E('td',{'class':'td'},eth)
++	if (!entries.length)
++		return [E('tr', { 'class': 'tr' }, [
++			E('td', { 'class': 'td airoha-npu-muted', 'colspan': 6 }, _('No PPE flow entries available.'))
++		])];
++
++	return entries.slice(0, 100).map(function(e) {
++		var eth = e.eth;
++		var bound = e.state === 'BND';
++		var state = bound ? _('Flow bound') : e.state === 'UNB' ? _('Flow unbound') : e.state;
++		if (eth === '00:00:00:00:00:00->00:00:00:00:00:00')
++			eth = '';
++		return E('tr', { 'class': 'tr' }, [
++			E('td', { 'class': 'td' }, e.index),
++			E('td', { 'class': 'td' }, E('span', {
++				'class': 'airoha-npu-chip ' + (bound ? 'airoha-npu-chip-on' : 'airoha-npu-chip-off'),
++				'title': e.state
++			}, state)),
++			E('td', { 'class': 'td' }, e.type),
++			E('td', { 'class': 'td airoha-npu-flow-address' }, e.orig || '–'),
++			E('td', { 'class': 'td airoha-npu-flow-address' }, e.new_flow || '–'),
++			E('td', { 'class': 'td airoha-npu-flow-address' }, eth || '–')
+ 		]);
+ 	});
+ }
+@@ -477,7 +542,7 @@ return view.extend({
+ 		var entries = Array.isArray(ppe.entries) ? ppe.entries : [];
+ 		var memR = Array.isArray(st.memory_regions) ? st.memory_regions : [];
+ 
+-		var view = E('div',{'class':'cbi-map'},[
++		var view = E('div',{'class':'cbi-map airoha-npu-view'},[
+ 			// The stylesheet is part of the view, so it is torn down with the
+ 			// view instead of outliving it in <head> on an SPA theme.
+ 			E('style',{'type':'text/css'}, viewCSS),
+@@ -486,8 +551,8 @@ return view.extend({
+ 			// CPU Frequency
+ 			E('div',{'class':'cbi-section'},[
+ 				E('h3',{},_('CPU Frequency')),
+-				E('table',{'class':'table'},[
+-					E('tr',{'class':'tr'},[ E('td',{'class':'td','width':'33%'},E('strong',{},_('Current Frequency'))), E('td',{'class':'td'}, renderFreqBar(st.cpu_hw_freq,st.cpu_min_freq,st.cpu_max_freq,st.pll_freq_mhz)) ]),
++				E('table',{'class':'table airoha-npu-details'},[
++					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('Current Frequency'))), E('td',{'class':'td'}, renderFreqBar(st.cpu_hw_freq,st.cpu_min_freq,st.cpu_max_freq,st.pll_freq_mhz)) ]),
+ 					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('Governor'))), E('td',{'class':'td'}, renderGovSelect(st.cpu_avail_governors,st.cpu_governor)) ]),
+ 					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('Max Frequency'))), E('td',{'class':'td'}, renderMaxFreqSelect(st.cpu_avail_freqs,st.cpu_max_freq)) ]),
+ 					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('Overclock'))), E('td',{'class':'td'}, renderOcControls(st.soc, st.oc_min_mhz, st.oc_max_mhz)) ]),
+@@ -499,15 +564,13 @@ return view.extend({
+ 			// NPU & Frame Engine (unified)
+ 			E('div',{'class':'cbi-section'},[
+ 				E('h3',{},_('NPU & Offload Engine')),
+-				E('table',{'class':'table'},[
+-					E('tr',{'class':'tr'},[ E('td',{'class':'td','width':'33%'},E('strong',{},_('NPU Status'))),
+-						E('td',{'class':'td','id':'airoha-npu-status'}, st.npu_loaded ?
+-							E('span',{'class':'label-success'},st.npu_device?_('Active (%s)').format(st.npu_device):_('Active')) :
+-							E('span',{'class':'label-danger'},_('Not Active'))) ]),
++				E('table',{'class':'table airoha-npu-details'},[
++					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('NPU Status'))),
++						E('td',{'class':'td','id':'airoha-npu-status'}, renderNpuStatus(st)) ]),
+ 					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('Firmware / Clock / Cores'))),
+-						E('td',{'class':'td'}, _('%s | %s | %d cores').format(st.npu_version||_('N/A'), st.npu_clock?(st.npu_clock/1e6).toFixed(0)+' MHz':_('N/A'), st.npu_cores||0)) ]),
++						E('td',{'class':'td'}, _('%s | %s | %d cores').format(st.npu_version && st.npu_version !== 'Unknown' ? st.npu_version : _('Unknown'), st.npu_clock?(st.npu_clock/1e6).toFixed(0)+' MHz':_('N/A'), st.npu_cores||0)) ]),
+ 					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('Reserved Memory'))),
+-						E('td',{'class':'td'}, _('%s (%d regions)').format(calcTotalMem(memR), memR.length)) ])
++						E('td',{'class':'td'}, _('%s · Regions: %d').format(calcTotalMem(memR), memR.length)) ])
+ 				]),
+ 
+ 				// Frame Engine diagram (includes WiFi bands, PPE flows, NPU indicator)
+@@ -517,13 +580,23 @@ return view.extend({
+ 
+ 			// PPE Flow Table
+ 			E('div',{'class':'cbi-section'},[
+-				E('h3',{},_('PPE Flow Offload Entries')),
+-				E('table',{'class':'table','id':'airoha-npu-ppe-table'},[
+-					E('tr',{'class':'tr cbi-section-table-titles'},[
+-						E('th',{'class':'th'},_('Index')), E('th',{'class':'th'},_('State')), E('th',{'class':'th'},_('Type')),
+-						E('th',{'class':'th'},_('Original Flow')), E('th',{'class':'th'},_('New Flow')), E('th',{'class':'th'},_('Ethernet'))
+-					])
+-				].concat(renderPpeRows(entries)))
++				E('h3', { 'id': 'airoha-npu-flow-heading' }, _('PPE Flow Offload Entries')),
++				E('div', {
++					'class': 'airoha-npu-flow-scroll',
++					'role': 'region',
++					'aria-labelledby': 'airoha-npu-flow-heading',
++					'tabindex': 0
++				}, E('table', { 'class': 'table' }, [
++					E('thead', {}, E('tr', { 'class': 'tr cbi-section-table-titles' }, [
++						E('th', { 'class': 'th', 'scope': 'col' }, _('Entry index')),
++						E('th', { 'class': 'th', 'scope': 'col' }, _('State')),
++						E('th', { 'class': 'th', 'scope': 'col' }, _('Type')),
++						E('th', { 'class': 'th', 'scope': 'col' }, _('Original Flow')),
++						E('th', { 'class': 'th', 'scope': 'col' }, _('New Flow')),
++						E('th', { 'class': 'th', 'scope': 'col' }, _('Ethernet'))
++					])),
++					E('tbody', { 'id': 'airoha-npu-ppe-rows' }, renderPpeRows(entries))
++				]))
+ 			])
+ 		]);
+ 
+@@ -537,12 +610,12 @@ return view.extend({
+ 				var fs=document.getElementById('airoha-npu-maxfreq-select'); if(fs&&!fs.matches(':focus')) fs.value=(st.cpu_max_freq||0).toString();
+ 
+ 				var se=document.getElementById('airoha-npu-status');
+-				if(se){se.innerHTML='';var sp=document.createElement('span');sp.className=st.npu_loaded?'label-success':'label-danger';sp.textContent=st.npu_loaded?(st.npu_device?_('Active (%s)').format(st.npu_device):_('Active')):_('Not Active');se.appendChild(sp);}
++				if (se) L.dom.content(se, renderNpuStatus(st));
+ 
+ 				var fc=document.getElementById('airoha-npu-fe-container'); if(fc){fc.innerHTML='';fc.appendChild(renderFeDiagram(fe, ti, st));}
+ 
+-				var tb=document.getElementById('airoha-npu-ppe-table');
+-				if(tb){while(tb.rows.length>1)tb.deleteRow(1);renderPpeRows(entries).forEach(function(r){tb.appendChild(r);});}
++				var tb = document.getElementById('airoha-npu-ppe-rows');
++				if (tb) L.dom.content(tb, renderPpeRows(entries));
+ 			},this));
+ 		},this), 5);
+ 
