@@ -1,0 +1,600 @@
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.7865804Z # Some package (base-files) manually append stuff to conffiles
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.7880989Z # Append stuff from it and delete the CONTROL directory since everything else should be migrated
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.7902823Z if [ -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/CONTROL/conffiles ]; then echo $(IDIR_luci-i18n-base-zh-cn)/CONTROL/conffiles >> /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/lib/apk/packages/luci-i18n-base-zh-cn.conffiles; for file in $(cat /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/CONTROL/conffiles); do [ -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/$file ] || continue; csum=$(/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/mkhash sha256 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/$file); echo $file $csum >> /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/lib/apk/packages/luci-i18n-base-zh-cn.conffiles_static; done; rm -rf /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/CONTROL/conffiles; fi
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.7915366Z if [ -z "$(ls -A /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/CONTROL 2>/dev/null)" ]; then rm -rf /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/CONTROL; else echo "CONTROL directory /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn/CONTROL is not empty! This is not right and should be checked!" >&2; exit 1; fi
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.7959410Z SOURCE_DATE_EPOCH=0 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/fakeroot /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/apk mkpkg --info "name:luci-i18n-base-zh-cn" --info "version:26.341.31641~f510ed8" --info "tags:openwrt:section=luci"  --info "description:Translation for luci-base - 简体中文 (Simplified Chinese)" --info "arch:noarch" --info "license:Apache-2.0" --info "origin:feeds/luci/feeds/luci/modules/luci-base" --info "url:" --info "maintainer:" --info "provides:luci-i18n-base-zh-cn-any"  --script "post-install:/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/apk-all/luci-i18n-base-zh-cn/post-install" --script "post-upgrade:/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/apk-all/luci-i18n-base-zh-cn/post-upgrade" --script "pre-deinstall:/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/apk-all/luci-i18n-base-zh-cn/pre-deinstall" --info "depends:libc luci-base" --files "/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-all/luci-i18n-base-zh-cn" --sign /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/private-key.pem --output "/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/bin/packages/aarch64_cortex-a53/luci/luci-i18n-base-zh-cn-26.341.31641~f510ed8.apk"
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.8742474Z rm -rf /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base.installed /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.8771390Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.8793877Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/usr/share/ucode/luci
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.8820125Z cp -pR /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ucode/* /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/usr/share/ucode/luci/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.8857445Z find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/usr/share/ucode/luci/ -type f -name '*.htm' | while read src; do /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/sed -i -e 's/<%# *\([^ ]*\)PKG_VERSION *%>/\126.341.31641~f510ed8/g' -e 's/"\(<%= *\(media\|resource\) *%>[^"]*\.\(js\|css\)\)"/"\1?v=26.341.31641~f510ed8"/g' "$src"; done; find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/usr/share/ucode/luci/ -type f -name '*.ut' | while read src; do /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/sed -i -e 's/{# *\([^ ]*\)PKG_VERSION *#}/\126.341.31641~f510ed8/g' -e 's/"\({{ *\(media\|resource\) *}}[^"]*\.\(js\|css\)\)"/"\1?v=26.341.31641~f510ed8"/g' "$src"; done
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.8978084Z find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/usr/share/ucode/luci/ -type f -name '*.ut' | while read src; do ucode -T, -s -cno-interp,dynlink=luci.core,dynlink=digest,dynlink=log,dynlink=nl80211,dynlink=resolv,dynlink=rtnl,dynlink=ubus,dynlink=uci,dynlink=uloop -o "$src.o" "$src" || exit 1; mv "$src.o" "$src" && chmod 0644 "$src"; done
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9246335Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/www
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9269500Z cp -pR /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/htdocs/* /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/www/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9322863Z find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/www/ -type f -name '*.js' | while read src; do if jsmin < "$src" > "$src.o"; then mv "$src.o" "$src"; fi; done
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9794809Z find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/www/ -type f -name '*.css' | while read src; do if csstidy "$src" --template=highest --remove_last_semicolon=true "$src.o"; then mv "$src.o" "$src"; fi; done
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9821149Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9845923Z cp -pR /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/root/* /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9894372Z CFLAGS="-Os -pipe -mcpu=cortex-a53 -fno-caller-saves -fno-plt -fhonour-copts -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base=luci-base -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -Wl,-z,max-page-size=4096 -Wformat -Werror=format-security -fstack-protector -D_FORTIFY_SOURCE=1 -Wl,-z,now -Wl,-z,relro -Wl,-z,pack-relative-relocs  -I/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/usr/include -I/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/include -I/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/include/fortify " CXXFLAGS="-Os -pipe -mcpu=cortex-a53 -fno-caller-saves -fno-plt -fhonour-copts -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base=luci-base -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -Wl,-z,max-page-size=4096 -Wformat -Werror=format-security -fstack-protector -D_FORTIFY_SOURCE=1 -Wl,-z,now -Wl,-z,relro -Wl,-z,pack-relative-relocs  -I/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/usr/include -I/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/include -I/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/include/fortify " LDFLAGS="-L/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/usr/lib -L/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/lib -fuse-ld=bfd -zmax-page-size=4096 -znow -zrelro -zpack-relative-relocs " FPIC="-DPIC -fPIC" LUCI_VERSION="26.341.31641~f510ed8" LUCI_GITBRANCH="LuCI Master" make -C /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/src/ AR="aarch64-openwrt-linux-musl-gcc-ar" AS="ccache aarch64-openwrt-linux-musl-gcc -c -Os -pipe -mcpu=cortex-a53 -fno-caller-saves -fno-plt -fhonour-copts -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base=luci-base -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -Wl,-z,max-page-size=4096 -Wformat -Werror=format-security -fstack-protector -D_FORTIFY_SOURCE=1 -Wl,-z,now -Wl,-z,relro -Wl,-z,pack-relative-relocs" LD="aarch64-openwrt-linux-musl-ld.bfd" NM="aarch64-openwrt-linux-musl-gcc-nm" CC="ccache aarch64-openwrt-linux-musl-gcc" GCC="ccache aarch64-openwrt-linux-musl-gcc" CXX="ccache aarch64-openwrt-linux-musl-g++" RANLIB="aarch64-openwrt-linux-musl-gcc-ranlib" STRIP=aarch64-openwrt-linux-musl-strip OBJCOPY=aarch64-openwrt-linux-musl-objcopy OBJDUMP=aarch64-openwrt-linux-musl-objdump SIZE=aarch64-openwrt-linux-musl-size CROSS="aarch64-openwrt-linux-musl-" ARCH="aarch64" DESTDIR="/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-install"   install;
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9909830Z make[3]: Entering directory '/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/src'
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9911312Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-install/usr/lib/ucode/luci
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9918943Z cp core.so /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-install/usr/lib/ucode/luci/core.so
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9931117Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-install/usr/share/ucode/luci
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9939197Z cp version.uc /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-install/usr/share/ucode/luci/version.uc
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9950232Z make[3]: Leaving directory '/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/src'
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9952395Z cp -fpR /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/ipkg-install/* /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9978654Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base.installed
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:31.9999183Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/root-airoha/stamp
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0030146Z SHELL= flock /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-base/. /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/root-airoha/'
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0128133Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/root-airoha/stamp/.luci-base_installed
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0148720Z echo "luci-base" >> /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/pkginfo/luci-base.default.install
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0173126Z rm -rf /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-i18n-base-zh-cn.installed /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-i18n-base-zh-cn
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0199419Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-i18n-base-zh-cn
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0222933Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-i18n-base-zh-cn/etc/uci-defaults
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0247855Z echo "uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci" > /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-i18n-base-zh-cn/etc/uci-defaults/luci-i18n-base-zh-cn
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0262655Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-i18n-base-zh-cn/usr/lib/lua/luci/i18n
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0287854Z po2lmo /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/feeds/luci/modules/luci-base/po/zh_Hans/base.po /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-i18n-base-zh-cn/usr/lib/lua/luci/i18n/base.zh-cn.lmo;
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0365541Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-i18n-base-zh-cn.installed
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0386345Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/root-airoha/stamp
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0416399Z SHELL= flock /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-base/.pkgdir/luci-i18n-base-zh-cn/. /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/root-airoha/'
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0456237Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/root-airoha/stamp/.luci-i18n-base-zh-cn_installed
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0476723Z echo "luci-i18n-base-zh-cn" >> /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/pkginfo/luci-base.default.install
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0498769Z make[2]: Leaving directory '/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/feeds/luci/modules/luci-base'
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0507534Z time: package/feeds/luci/luci-base/compile#0.71#0.70#1.38
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.0904076Z make[2]: Entering directory '/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/package/luci-app-airoha-npu'
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.2479392Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.prepared_429f169ba4ef0931b74f78cd764d71db_6664517399ebbbc92a37c5bb081b5c53_check
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.2499732Z true
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.2516024Z find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1 -mindepth 1 -type f -not -name '.*' -not -name 'version.date' -printf '%T@\n' 2>/dev/null | cut -d. -f1 | sort -n | tail -n1 > /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/version.date
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.2548877Z [ ! -d ./src/ ] || cp -fpR ./src/. /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.2579314Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.prepared_429f169ba4ef0931b74f78cd764d71db_6664517399ebbbc92a37c5bb081b5c53
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.2599824Z rm -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.configured_*
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4032717Z rm -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/stamp/.luci-app-airoha-npu_installed
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4089357Z (cd /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/./; if [ -x ./configure ]; then find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ -name config.guess | xargs -r chmod u+w; find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ -name config.guess | xargs -r -n1 cp --remove-destination /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/scripts/config.guess; find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ -name config.sub | xargs -r chmod u+w; find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ -name config.sub | xargs -r -n1 cp --remove-destination /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/scripts/config.sub; AR="aarch64-openwrt-linux-musl-gcc-ar" AS="ccache aarch64-openwrt-linux-musl-gcc -c -Os -pipe -mcpu=cortex-a53 -fno-caller-saves -fno-plt -fhonour-copts -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1=luci-app-airoha-npu-1.0.1 -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -Wl,-z,max-page-size=4096 -Wformat -Werror=format-security -fstack-protector -D_FORTIFY_SOURCE=1 -Wl,-z,now -Wl,-z,relro -Wl,-z,pack-relative-relocs" LD="aarch64-openwrt-linux-musl-ld.bfd" NM="aarch64-openwrt-linux-musl-gcc-nm" CC="ccache aarch64-openwrt-linux-musl-gcc" GCC="ccache aarch64-openwrt-linux-musl-gcc" CXX="ccache aarch64-openwrt-linux-musl-g++" RANLIB="aarch64-openwrt-linux-musl-gcc-ranlib" STRIP=aarch64-openwrt-linux-musl-strip OBJCOPY=aarch64-openwrt-linux-musl-objcopy OBJDUMP=aarch64-openwrt-linux-musl-objdump SIZE=aarch64-openwrt-linux-musl-size CFLAGS="-Os -pipe -mcpu=cortex-a53 -fno-caller-saves -fno-plt -fhonour-copts -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1=luci-app-airoha-npu-1.0.1 -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -Wl,-z,max-page-size=4096 -Wformat -Werror=format-security -fstack-protector -D_FORTIFY_SOURCE=1 -Wl,-z,now -Wl,-z,relro -Wl,-z,pack-relative-relocs " CXXFLAGS="-Os -pipe -mcpu=cortex-a53 -fno-caller-saves -fno-plt -fhonour-copts -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1=luci-app-airoha-npu-1.0.1 -fmacro-prefix-map=/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl=staging_dir/target-aarch64_cortex-a53_musl -Wl,-z,max-page-size=4096 -Wformat -Werror=format-security -fstack-protector -D_FORTIFY_SOURCE=1 -Wl,-z,now -Wl,-z,relro -Wl,-z,pack-relative-relocs " CPPFLAGS="-I/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/usr/include -I/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/include -I/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/include/fortify " LDFLAGS="-L/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/usr/lib -L/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/toolchain-aarch64_cortex-a53_gcc-14.4.0_musl/lib -fuse-ld=bfd -zmax-page-size=4096 -znow -zrelro -zpack-relative-relocs "   ./configure --target=aarch64-openwrt-linux --host=aarch64-openwrt-linux --build=x86_64-pc-linux-gnu --disable-dependency-tracking --program-prefix="" --program-suffix="" --prefix=/usr --exec-prefix=/usr --bindir=/usr/bin --sbindir=/usr/sbin --libexecdir=/usr/lib --sysconfdir=/etc --datadir=/usr/share --localstatedir=/var --mandir=/usr/man --infodir=/usr/info --disable-nls  ; fi; )
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4108673Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.configured_68b329da9893e34099c7d8ad5cb9c940
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4115584Z rm -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.built
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4145619Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.built_check
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4166914Z /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/hostpkg/bin/po2lmo ./po/zh_Hans/airoha-npu.po /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/airoha-npu.zh-cn.lmo
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4190999Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.built
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4471103Z rm -rf /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4500958Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/bin/targets/airoha/an7581/packages /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/pkginfo
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4524011Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/www
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4548234Z cp -pR ./htdocs/. /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/www/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4575103Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4598461Z cp -pR ./root/. /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4627982Z chmod 0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/usr/libexec/rpcd/luci.airoha_npu
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4648659Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/usr/lib/lua/luci/i18n
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4673707Z install -m0644 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/airoha-npu.zh-cn.lmo /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/usr/lib/lua/luci/i18n/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.4697220Z find /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu -name '.svn' -o -name '.#*' -o -name '*~'| xargs -r rm -rf
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6315598Z export CROSS="aarch64-openwrt-linux-musl-"  NO_RENAME=1 ; NM="aarch64-openwrt-linux-musl-nm" STRIP="/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/sstrip -z" STRIP_KMOD="/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/scripts/strip-kmod.sh" PATCHELF="/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/patchelf" /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/scripts/rstrip.sh /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6452284Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/bin/packages/aarch64_cortex-a53/base
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6476979Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6501884Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/lib/apk/packages/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6525382Z (cd /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu; echo "$V_Package_luci_app_airoha_npu_postinst" > postinst-pkg; chmod 0755 postinst-pkg;)
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6552853Z ( echo "#!/bin/sh"; echo "[ \"\${IPKG_NO_SCRIPT}\" = \"1\" ] && exit 0"; echo "[ -s "\${IPKG_INSTROOT}/lib/functions.sh" ] || exit 0"; echo ". \${IPKG_INSTROOT}/lib/functions.sh"; echo 'export root="${IPKG_INSTROOT}"'; echo 'export pkgname="luci-app-airoha-npu"'; echo "add_group_and_user"; echo "default_postinst"; [ ! -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/postinst-pkg ] || sed '/^\s*#!/d' "/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/postinst-pkg"; ) > /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/post-install;
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6579242Z ( echo "#!/bin/sh"; echo 'export PKG_UPGRADE=1'; [ ! -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/post-install ] || sed '/^\s*#!/d' "/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/post-install"; ) > /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/post-upgrade;
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6607492Z ( echo "#!/bin/sh"; echo "[ -s "\${IPKG_INSTROOT}/lib/functions.sh" ] || exit 0"; echo ". \${IPKG_INSTROOT}/lib/functions.sh"; echo 'export root="${IPKG_INSTROOT}"'; echo 'export pkgname="luci-app-airoha-npu"'; echo "default_prerm"; [ ! -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/prerm-pkg ] || sed '/^\s*#!/d' "/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/prerm-pkg"; ) > /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/pre-deinstall;
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6626015Z [ ! -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/postrm ] || sed -zi 's/^\s*#!/#!/' "/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/postrm";
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6641773Z if [ -n "" ]; then echo  > /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/lib/apk/packages/luci-app-airoha-npu.rusers; fi;
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6656867Z if [ -n "" ]; then echo  > /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/lib/apk/packages/luci-app-airoha-npu.alternatives; fi;
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6673271Z (cd /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu && find . -type f,l -printf "/%P\n" | sort > /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/tmp/luci-app-airoha-npu.list && mv /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/tmp/luci-app-airoha-npu.list /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/lib/apk/packages/luci-app-airoha-npu.list)
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6714302Z # Move conffiles to IDIR and build conffiles_static with csums
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6734944Z if [ -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/conffiles ]; then mv -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/conffiles /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/lib/apk/packages/luci-app-airoha-npu.conffiles; for file in $(cat /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/lib/apk/packages/luci-app-airoha-npu.conffiles); do [ -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/$file ] || continue; csum=$(/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/mkhash sha256 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/$file); echo $file $csum >> /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/lib/apk/packages/luci-app-airoha-npu.conffiles_static; done; fi
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6745410Z # Some package (base-files) manually append stuff to conffiles
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6759580Z # Append stuff from it and delete the CONTROL directory since everything else should be migrated
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6778801Z if [ -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/CONTROL/conffiles ]; then echo $(IDIR_luci-app-airoha-npu)/CONTROL/conffiles >> /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/lib/apk/packages/luci-app-airoha-npu.conffiles; for file in $(cat /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/CONTROL/conffiles); do [ -f /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/$file ] || continue; csum=$(/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/mkhash sha256 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/$file); echo $file $csum >> /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/lib/apk/packages/luci-app-airoha-npu.conffiles_static; done; rm -rf /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/CONTROL/conffiles; fi
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6791489Z if [ -z "$(ls -A /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/CONTROL 2>/dev/null)" ]; then rm -rf /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/CONTROL; else echo "CONTROL directory /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu/CONTROL is not empty! This is not right and should be checked!" >&2; exit 1; fi
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.6833391Z SOURCE_DATE_EPOCH=0 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/fakeroot /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/host/bin/apk mkpkg --info "name:luci-app-airoha-npu" --info "version:1.0.1-r3" --info "tags:openwrt:section=luci"  --info "description:Status page for Airoha AN7581/AN7583: NPU state and reserved memory, Frame Engine port counters and PSE queues, PPE flow table, CPU frequency/governor and direct PLL overclock. The Frame Engine and overclock sections need the busybox devmem applet; the PPE table needs debugfs." --info "arch:noarch" --info "license:Apache-2.0" --info "origin:feeds/base/luci-app-airoha-npu" --info "url:https://github.com/rchen14b/luci-app-airoha-npu" --info "maintainer:Ryan Chen <rchen14b@gmail.com>" --info "provides:luci-app-airoha-npu-any"  --script "post-install:/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/post-install" --script "post-upgrade:/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/post-upgrade" --script "pre-deinstall:/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/apk-all/luci-app-airoha-npu/pre-deinstall" --info "depends:libc luci-base rpcd" --files "/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/ipkg-all/luci-app-airoha-npu" --sign /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/private-key.pem --output "/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/bin/packages/aarch64_cortex-a53/base/luci-app-airoha-npu-1.0.1-r3.apk"
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7120324Z rm -rf /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu.installed /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7148865Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7172740Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu/www
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7196559Z cp -pR ./htdocs/. /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu/www/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7224428Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7248042Z cp -pR ./root/. /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7278352Z chmod 0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu/usr/libexec/rpcd/luci.airoha_npu
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7299375Z install -d -m0755 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu/usr/lib/lua/luci/i18n
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7325847Z install -m0644 /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/airoha-npu.zh-cn.lmo /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu/usr/lib/lua/luci/i18n/
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7349441Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu.installed
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7370045Z mkdir -p /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/root-airoha/stamp
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7400364Z SHELL= flock /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/build_dir/target-aarch64_cortex-a53_musl/luci-app-airoha-npu-1.0.1/.pkgdir/luci-app-airoha-npu/. /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/root-airoha/'
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7444737Z touch /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/root-airoha/stamp/.luci-app-airoha-npu_installed
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7465178Z echo "luci-app-airoha-npu" >> /home/runner/work/ponwrt-ung00a/ponwrt-ung00a/staging_dir/target-aarch64_cortex-a53_musl/pkginfo/luci-app-airoha-npu.default.install
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7486499Z make[2]: Leaving directory '/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/package/luci-app-airoha-npu'
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7494956Z time: package/luci-app-airoha-npu/compile#0.35#0.22#0.69
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7510978Z make[1]: Leaving directory '/home/runner/work/ponwrt-ung00a/ponwrt-ung00a'
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:32.7588550Z [luci-app-airoha-npu] bin/packages/aarch64_cortex-a53/base/luci-app-airoha-npu-1.0.1-r3.apk (18782 bytes)
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:33.3835724Z /usr/lib/lua/luci/i18n/airoha-npu.zh-cn.lmo
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:33.3836325Z /usr/libexec/rpcd/luci.airoha_npu
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:33.3836668Z /usr/share/luci/menu.d/luci-app-airoha-npu.json
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:33.3837063Z /usr/share/rpcd/acl.d/luci-app-airoha-npu.json
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:33.3837485Z /www/luci-static/resources/view/airoha_npu/status.js
+Build UNG00A (an7581)	Fast-fail check of out-of-tree packages	2026-12-08T22:50:33.3893676Z OK: 树外包全部打包通过
+Build UNG00A (an7581)	Build firmware	﻿2026-12-08T22:50:33.3954583Z ##[group]Run set -o pipefail
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3954932Z ^[[36;1mset -o pipefail^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3955232Z ^[[36;1mif make -j"$(nproc)" 2>&1 | tee build.log; then^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3955545Z ^[[36;1m  echo "build ok"^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3955763Z ^[[36;1melse^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3955989Z ^[[36;1m  echo "::error::编译失败，下面是真实报错（不是超时）"^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3956395Z ^[[36;1m  grep -nE "^ERROR: .* failed to build" build.log | tail -20 || true^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3956910Z ^[[36;1m  for f in $(ls -1 logs/*/error.txt logs/*/*/error.txt 2>/dev/null | head -10); do^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3957328Z ^[[36;1m    echo "===== $f ====="^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3957584Z ^[[36;1m    tail -60 "$f"^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3957809Z ^[[36;1m  done^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3958235Z ^[[36;1m  grep -nE "Error [0-9]|error:|multiple definition|No rule to make target" build.log | tail -40 || true^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3958765Z ^[[36;1m  # -j 模式下失败包自己的输出被吞进 logs/，这里把失败的包单独用 V=s 再编一次抓真错误^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3959314Z ^[[36;1m  for pkg in $(grep -oE "^ERROR: [^ ]+ failed to build" build.log | awk '{print $2}' | sort -u | head -3); do^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3959892Z ^[[36;1m    echo "===== retry $pkg with V=s ====="^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3960249Z ^[[36;1m    make "$pkg/compile" V=s 2>&1 | tail -80 || true^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3960743Z ^[[36;1m  done^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3960981Z ^[[36;1m  exit 1^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.3961179Z ^[[36;1mfi^[[0m
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.4043705Z shell: /usr/bin/bash -e {0}
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.4043970Z env:
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.4044294Z   CCACHE_COMPILERCHECK: %compiler% -dumpmachine; %compiler% -dumpversion
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.4044692Z   CCACHE_MAXSIZE: 6G
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.4044927Z   DEVICE: unionman_ung00a
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.4045152Z   USE_CACHE: 使用缓存
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:33.4045353Z ##[endgroup]
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:35.6429287Z make[2]: Entering directory '/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/scripts/config'
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:35.6430139Z make[2]: 'conf' is up to date.
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:35.6430938Z make[2]: Leaving directory '/home/runner/work/ponwrt-ung00a/ponwrt-ung00a/scripts/config'
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:36.8238747Z  make[1] world
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:38.5584852Z  make[2] package/cleanup
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:38.5783949Z  make[2] toolchain/compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:40.3389210Z  make[3] -C toolchain/gdb compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:40.3596000Z  make[3] -C toolchain/binutils compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:40.3603984Z  make[3] -C toolchain/fortify-headers compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:40.3731852Z  make[3] -C toolchain/gcc/initial compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:40.3897700Z  make[3] -C toolchain/kernel-headers compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:40.4199112Z  make[3] -C toolchain/musl compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:40.5030134Z  make[3] -C toolchain/gcc/final compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:40.5326383Z  make[2] target/compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:50:42.2612945Z  make[3] -C target/linux compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:29.5558218Z  make[2] buildinfo
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:29.5653706Z  make[2] package/compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:31.3033591Z  make[3] diffconfig buildversion feedsversion
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:31.3322506Z  make[3] -C package/utils/lua host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:31.3345075Z  make[3] -C package/system/fwtool host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:31.3346214Z  make[3] -C package/libs/ncurses host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:31.4650935Z  make[3] -C package/libs/libjson-c host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:31.6109540Z  make[3] -C package/system/usign host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:31.7991802Z  make[3] -C feeds/luci/modules/luci-base host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:32.0969123Z  make[3] -C feeds/luci/contrib/package/csstidy host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:32.2875051Z  make[3] -C package/utils/ucode host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:32.4621198Z  make[3] -C package/devel/gperf host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:32.7011916Z  make[3] -C package/libs/gnulib-l10n host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:33.9648948Z  make[4] scripts/config/conf
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:34.4691879Z  make[3] -C package/libs/libiconv-full host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:43.7139194Z  make[3] -C package/libs/libunistring host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:44.9893323Z  make[3] -C package/libs/libffi host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:51.2371505Z  make[3] -C package/utils/bzip2 host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:51.7543912Z  make[3] -C feeds/packages/lang/rust host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:55.5267974Z  make[3] -C package/system/apk host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:55.6442080Z  make[3] -C package/libs/libubox host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:56.7441925Z  make[3] -C package/libs/libxml2 host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:51:59.5662473Z  make[3] -C feeds/pon_drivers/airoha-pon-frontends compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:00.2467528Z  make[3] -C package/libs/toolchain compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:00.7465214Z  make[3] -C package/kernel/gpio-button-hotplug compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:02.2058382Z  make[3] -C package/libs/libsepol compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:02.2372254Z  make[3] -C package/libs/musl-fts compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:04.1580333Z  make[3] -C package/system/fwtool compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:05.0071740Z  make[3] -C package/system/ucert host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:05.7087275Z  make[3] -C package/system/openwrt-keyring compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:06.3132179Z  make[3] -C package/emortal/autocore compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:07.0369451Z  make[3] -C package/libs/jansson compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:20.0531736Z  make[3] -C package/libs/libmnl compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:26.0724233Z  make[3] -C feeds/luci/libs/luci-lib-uqr compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:26.4999375Z  make[3] -C feeds/luci/protocols/luci-proto-ppp compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:26.9960205Z  make[3] -C package/libs/openssl compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:45.3581119Z  make[3] -C feeds/luci/protocols/luci-proto-ipv6 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:45.8688335Z  make[3] -C package/utils/bzip2 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:46.8812180Z  make[3] -C package/libs/argp-standalone compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:55.3290218Z  make[3] -C feeds/luci/applications/luci-app-ramfree compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:52:56.7423141Z  make[3] -C feeds/packages/libs/libuv compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:53:00.9621617Z  make[3] -C package/libs/libcap compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:53:05.2431780Z  make[3] -C package/libs/mbedtls compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:53:10.0881695Z  make[3] -C feeds/packages/net/udpxy compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:53:11.0194174Z  make[3] -C feeds/packages/libs/libcap-ng compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:53:39.4736610Z  make[3] -C package/libs/libnfnetlink compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:53:41.8668443Z  make[3] -C package/libs/gmp compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:54:12.4422042Z  make[3] -C package/libs/libunistring compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:54:52.5361781Z  make[3] -C package/system/ca-certificates compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:54:54.5491561Z  make[3] -C feeds/packages/libs/nghttp2 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:55:04.5867899Z  make[3] -C feeds/packages/lang/python/python3 host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:56:42.9702443Z  make[3] -C feeds/packages/libs/expat compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:56:47.6921792Z  make[3] -C feeds/packages/utils/attr compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:57:02.9262135Z  make[3] -C feeds/packages/libs/libical compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:57:15.9180401Z  make[3] -C feeds/packages/libs/gdbm compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:57:33.4841560Z  make[3] -C feeds/packages/utils/xz compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:57:38.6772140Z  make[3] -C feeds/packages/utils/zstd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:58:41.8261852Z  make[3] -C feeds/packages/net/iperf3 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:58:42.8743945Z  make[3] -C feeds/packages/libs/libnetfilter-cthelper compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:59:22.7992184Z  make[3] -C feeds/packages/libs/libnetfilter-cttimeout compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T22:59:36.0351771Z  make[3] -C feeds/packages/libs/libnetfilter-queue compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:11.5261585Z  make[3] -C feeds/packages/utils/unzip compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:13.6841845Z  make[3] -C feeds/pon_drivers/airoha-xpon compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:18.0191231Z  make[3] -C package/network/utils/ethtool compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:32.0101539Z  make[3] -C package/libs/libpcap compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:36.8693550Z  make[3] -C package/network/services/dropbear compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:43.1471664Z  make[3] -C package/network/utils/resolveip compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:43.4431665Z  make[3] -C package/libs/libnl-tiny compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:43.9071661Z  make[3] -C package/libs/libjson-c compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:44.3321605Z  make[3] -C package/utils/lua compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:44.8931814Z  make[3] -C package/libs/libffi compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:45.3791849Z  make[3] -C package/libs/libmd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:45.7675919Z  make[3] -C package/libs/zlib compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:00:46.1161866Z  make[3] -C package/firmware/linux-firmware compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:01:04.9081913Z  make[3] -C package/libs/pcre2 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:01:12.3583410Z  make[3] -C package/libs/ncurses compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:02:00.8261598Z  make[3] -C package/libs/libnftnl compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:02:03.6091618Z  make[3] -C package/libs/elfutils compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:03:10.3072237Z  make[3] -C feeds/luci/libs/luci-lib-ip compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:03:11.6091618Z  make[3] -C feeds/luci/libs/luci-lib-jsonc compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:03:16.7021685Z  make[3] -C feeds/luci/libs/luci-lib-nixio compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:03:17.0241637Z  make[3] -C package/libs/readline compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:03:19.0681636Z  make[3] -C package/libs/gettext-full host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:03:34.9901526Z  make[3] -C package/libs/nettle compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:04:17.6721575Z  make[3] -C feeds/packages/libs/libidn2 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:05:06.4311779Z  make[3] -C feeds/packages/utils/dbus compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:05:30.1091558Z  make[3] -C feeds/packages/libs/glib2 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:09:08.0361638Z  make[3] -C feeds/packages/libs/sqlite3 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:09:24.7531587Z  make[3] -C feeds/packages/net/wget compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:09:34.9211725Z  make[3] -C package/network/utils/tcpdump compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:09:45.5239060Z  make[3] -C package/libs/libubox compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:09:45.7856861Z  make[3] -C package/libs/libselinux compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:09:50.4716894Z  make[3] -C package/utils/util-linux compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:10:11.8999642Z  make[3] -C package/utils/jsonfilter compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:10:14.5131827Z  make[3] -C package/system/usign compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:10:18.4131648Z  make[3] -C package/libs/ustream-ssl compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:10:21.5661488Z  make[3] -C package/libs/libbpf compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:10:25.0491665Z  make[3] -C feeds/packages/libs/libwebsockets compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:10:27.8891803Z  make[3] -C feeds/packages/utils/bash compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:10:55.0751791Z  make[3] -C feeds/packages/lang/python/python-flit-core host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:10:57.5251578Z  make[3] -C package/system/mtd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:00.3631726Z  make[3] -C package/system/urngd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:02.8891517Z  make[3] -C package/system/ubus compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:03.4610889Z  make[3] -C package/system/uci compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:03.9781546Z  make[3] -C package/utils/mtd-utils compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:30.0965577Z  make[3] -C package/utils/busybox compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:44.4982100Z  make[3] -C package/network/utils/iwinfo compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:44.7189728Z  make[3] -C feeds/packages/net/cgi-io compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:44.9589764Z  make[3] -C feeds/packages/utils/ttyd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:46.4938523Z  make[3] -C feeds/packages/lang/python/python-installer host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:47.2941830Z  make[3] -C package/network/ipv6/odhcp6c compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:48.1832006Z  make[3] -C package/utils/ucode compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:48.5932638Z  make[3] -C package/network/services/odhcpd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:49.5821996Z  make[3] -C feeds/luci/contrib/package/lucihttp compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:52.3312085Z  make[3] -C package/system/rpcd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:52.6470106Z  make[3] -C feeds/luci/contrib/package/ucode-mod-html compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:55.0931723Z  make[3] -C feeds/luci/libs/rpcd-mod-rrdns compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:55.9551576Z  make[3] -C package/network/services/uhttpd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:11:57.8521957Z  make[3] -C feeds/luci/libs/luci-lib-base compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:00.3732045Z  make[3] -C feeds/luci/contrib/package/ucode-mod-lua compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:02.1731846Z  make[3] -C feeds/packages/lang/python/python-packaging host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:03.8382453Z  make[3] -C feeds/packages/lang/python/python-pyproject-hooks host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:04.8652425Z  make[3] -C package/libs/uclient compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:08.6221937Z  make[3] -C package/libs/udebug compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:11.8369574Z  make[3] -C feeds/luci/libs/rpcd-mod-luci compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:12.0761542Z  make[3] -C feeds/packages/lang/python/python-build host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:13.2583196Z  make[3] -C package/system/apk compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:22.7109408Z  make[3] -C package/network/config/netifd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:24.5218391Z  make[3] -C package/system/ubox compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:27.0151769Z  make[3] -C feeds/luci/modules/luci-base compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:30.3262447Z  make[3] -C feeds/packages/lang/python/python-wheel host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:31.3331830Z  make[3] -C package/luci-app-airoha-npu compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:31.8020286Z  make[3] -C package/luci-theme-7dollar compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:32.2115328Z  make[3] -C package/system/urandom-seed compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:32.3037176Z  make[3] -C package/system/procd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:32.6261960Z  make[3] -C feeds/luci/applications/luci-app-package-manager compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:33.8216997Z  make[3] -C feeds/luci/modules/luci-mod-network compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:39.3831965Z  make[3] -C feeds/luci/modules/luci-mod-status compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:40.4336107Z  make[3] -C feeds/luci/modules/luci-mod-system compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:41.1361813Z  make[3] -C feeds/luci/themes/luci-theme-bootstrap compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:41.5361695Z  make[3] -C feeds/luci/modules/luci-lua-runtime compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:42.7621872Z  make[3] -C feeds/luci/applications/luci-app-ttyd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:43.6875929Z  make[3] -C feeds/luci/applications/luci-app-udpxy compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:44.0151973Z  make[3] -C feeds/packages/lang/python/python-setuptools host-compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:44.9471905Z  make[3] -C package/system/hardware-support compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:45.1701684Z  make[3] -C feeds/luci/modules/luci-mod-admin-full compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:46.1961767Z  make[3] -C feeds/luci/modules/luci-compat compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:12:48.5971383Z  make[3] -C package/kernel/linux compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:13:21.1519498Z  make[3] -C package/system/fstools compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:13:21.1641755Z  make[3] -C package/network/utils/fullconenat-nft compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:13:24.0361920Z  make[3] -C package/network/utils/nftables compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:13:24.0389299Z  make[3] -C package/network/utils/ipset compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:14:02.8441717Z  make[3] -C package/network/utils/iptables compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:14:13.4832213Z  make[3] -C package/libs/libnetfilter-conntrack compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:14:31.5331524Z  make[3] -C feeds/packages/utils/bluez compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:15:09.4958946Z  make[3] -C package/firmware/rtl826x-firmware compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:15:10.9721766Z  make[3] -C package/network/services/dnsmasq compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:15:25.2371606Z  make[3] -C package/network/services/shellsync compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:15:26.8611303Z  make[3] -C package/base-files compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:15:31.5971491Z  make[3] -C package/boot/uboot-tools compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:15:35.3951861Z  make[3] -C package/network/config/firewall4 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:15:37.2630492Z  make[3] -C package/network/utils/iproute2 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:15:49.0481666Z  make[3] -C feeds/packages/net/miniupnpd compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:15:55.4871692Z  make[3] -C feeds/packages/libs/gnutls compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:16:07.8841584Z  make[3] -C feeds/packages/lang/python/python3 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:16:26.7311842Z  make[3] -C feeds/pon_userspace/luci-app-iptv compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:16:28.1771590Z  make[3] -C package/network/services/ppp compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:18:03.3881417Z  make[3] -C package/utils/fitblk compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:18:05.1722615Z  make[3] -C feeds/luci/applications/luci-app-firewall compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:18:07.2711809Z  make[3] -C feeds/packages/net/mwan3 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:18:09.4101679Z  make[3] -C feeds/luci/applications/luci-app-upnp compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:18:11.2231638Z  make[3] -C feeds/luci/collections/luci-light compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:18:12.7181947Z  make[3] -C feeds/luci/applications/luci-app-mwan3 compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:18:14.7041817Z  make[3] -C feeds/luci/collections/luci compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:18:22.5051673Z  make[3] -C feeds/luci/applications/luci-app-syncdial compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:24:14.5461773Z  make[3] -C feeds/packages/net/curl compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:27:27.8651589Z  make[3] -C feeds/packages/utils/i2c-tools compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:43:23.9898725Z  make[3] -C feeds/pon_userspace/airoha-pon-daemons compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:43:24.1333038Z  make[3] -C feeds/pon_userspace/airoha-ponctl compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:43:35.3666477Z  make[3] -C feeds/pon_userspace/airoha-pon-debug compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:43:35.3681500Z  make[3] -C feeds/pon_userspace/luci-app-pon compile
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:43:36.0913721Z  make[2] package/install
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:43:42.7602934Z  make[2] target/install
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:43:44.4914344Z  make[3] -C target/linux install
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:45:35.0331768Z  make[2] package/index json_overview_image_info checksum
+Build UNG00A (an7581)	Build firmware	2026-12-08T23:45:37.4711950Z build ok
+Build UNG00A (an7581)	Save ccache	﻿2026-12-08T23:45:37.5440462Z ##[group]Run actions/cache/save@v4
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5441099Z with:
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5441293Z   path: .ccache
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5441896Z   key: ponwrt-ccache-ung00a-b954e3fcd72c951e382bc6c36edd594bf17f6b3d428cc6005cc44c6fa2b505bd-956edfb23e441373550217299d4399138abd88b0
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5442588Z   enableCrossOsArchive: false
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5442828Z env:
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5443144Z   CCACHE_COMPILERCHECK: %compiler% -dumpmachine; %compiler% -dumpversion
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5443541Z   CCACHE_MAXSIZE: 6G
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5443759Z   DEVICE: unionman_ung00a
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5443985Z   USE_CACHE: 使用缓存
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.5444181Z ##[endgroup]
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.6572101Z (node:1213727) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.6573044Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:37.6781473Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/ponwrt-ung00a/ponwrt-ung00a --files-from manifest.txt --use-compress-program zstdmt
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:59.4592590Z ##[warning]Cache reservation failed: cache write denied: token has no writable scopes
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:59.4601998Z Failed to save: Unable to reserve cache with key ponwrt-ccache-ung00a-b954e3fcd72c951e382bc6c36edd594bf17f6b3d428cc6005cc44c6fa2b505bd-956edfb23e441373550217299d4399138abd88b0, another job may be creating this cache.
+Build UNG00A (an7581)	Save ccache	2026-12-08T23:45:59.5142090Z ##[warning]Cache save failed.
+Build UNG00A (an7581)	Collect UNG00A artifacts	﻿2026-12-08T23:45:59.5254779Z ##[group]Run set -euo pipefail
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5255156Z ^[[36;1mset -euo pipefail^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5255415Z ^[[36;1msrc=bin/targets/airoha/an7581^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5255693Z ^[[36;1mls -lh "$src" || true^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5255930Z ^[[36;1m^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5256124Z ^[[36;1mmkdir -p output^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5256347Z ^[[36;1mfound=0^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5256779Z ^[[36;1mfor pat in "*${DEVICE}*sysupgrade.itb" "*${DEVICE}*recovery.itb" "*.manifest" "config.buildinfo"; do^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5257266Z ^[[36;1m  for f in $src/$pat; do^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5257530Z ^[[36;1m    [ -e "$f" ] || continue^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5257791Z ^[[36;1m    cp -v "$f" output/^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5258037Z ^[[36;1m    found=$((found+1))^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5258271Z ^[[36;1m  done^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5258463Z ^[[36;1mdone^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5258836Z ^[[36;1m[ "$found" -ge 3 ] || { echo "::error::UNG00A 产物不完整（只找到 $found 个文件）"; ls -l "$src"; exit 1; }^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5259279Z ^[[36;1m^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5259561Z ^[[36;1m# 确认没有夹带别的设备镜像（manifest/buildinfo 是目标级文件，允许）^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5260082Z ^[[36;1mbad=$(ls output/ | grep -vE "^(.*${DEVICE}.*|ponwrt-airoha-an7581\.manifest|config\.buildinfo)$" || true)^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5261139Z ^[[36;1m[ -z "$bad" ] || { echo "::error::output 里出现了非 UNG00A 文件: $bad"; ls -l output; exit 1; }^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5261807Z ^[[36;1m^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5262080Z ^[[36;1mcd output^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5262288Z ^[[36;1mtag=""^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5262536Z ^[[36;1m[ -n "$tag" ] || tag="v$(date -u +%Y.%m.%d-%H%M)"^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5262860Z ^[[36;1mecho "TAG=$tag" >> "$GITHUB_ENV"^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5263134Z ^[[36;1mfor f in *; do^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5263358Z ^[[36;1m  case "$f" in^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5263701Z ^[[36;1m    *sysupgrade.itb)  mv -v "$f" "PonWrt-${tag}-UNG00A-sysupgrade.itb" ;;^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5264218Z ^[[36;1m    *recovery.itb)    mv -v "$f" "PonWrt-${tag}-UNG00A-recovery-initramfs.itb" ;;^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5264756Z ^[[36;1m    *.manifest)       mv -v "$f" "PonWrt-${tag}-UNG00A-manifest.txt" ;;^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5265268Z ^[[36;1m    config.buildinfo) mv -v "$f" "PonWrt-${tag}-UNG00A-config.buildinfo" ;;^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5265660Z ^[[36;1m  esac^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5265852Z ^[[36;1mdone^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5266056Z ^[[36;1msha256sum * > sha256sums^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5266310Z ^[[36;1mcat sha256sums^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5266524Z ^[[36;1mls -lh^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5266753Z ^[[36;1mecho "tag=$tag" >> "$GITHUB_OUTPUT"^[[0m
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5933881Z shell: /usr/bin/bash -e {0}
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5934236Z env:
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5934632Z   CCACHE_COMPILERCHECK: %compiler% -dumpmachine; %compiler% -dumpversion
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5935118Z   CCACHE_MAXSIZE: 6G
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5935390Z   DEVICE: unionman_ung00a
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5935661Z   USE_CACHE: 使用缓存
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.5935905Z ##[endgroup]
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6014869Z total 30M
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6015389Z -rw-r--r-- 1 runner runner 7.1K Dec  8 22:51 config.buildinfo
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6016012Z -rw-r--r-- 1 runner runner  708 Dec  8 22:51 feeds.buildinfo
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6016421Z drwxr-xr-x 2 runner runner  12K Dec  8 23:45 packages
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6016940Z -rw-r--r-- 1 runner runner  14M Dec  8 23:45 ponwrt-airoha-an7581-unionman_ung00a-initramfs-recovery.itb
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6017618Z -rw-r--r-- 1 runner runner  16M Dec  8 23:45 ponwrt-airoha-an7581-unionman_ung00a-squashfs-sysupgrade.itb
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6018197Z -rw-r--r-- 1 runner runner 7.3K Dec  8 23:45 ponwrt-airoha-an7581.manifest
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6018624Z -rw-r--r-- 1 runner runner 1.7K Dec  8 23:45 profiles.json
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6019005Z -rw-r--r-- 1 runner runner  678 Dec  8 23:45 sha256sums
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6019376Z -rw-r--r-- 1 runner runner   11 Dec  8 22:51 version.buildinfo
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6097536Z 'bin/targets/airoha/an7581/ponwrt-airoha-an7581-unionman_ung00a-squashfs-sysupgrade.itb' -> 'output/ponwrt-airoha-an7581-unionman_ung00a-squashfs-sysupgrade.itb'
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6158519Z 'bin/targets/airoha/an7581/ponwrt-airoha-an7581-unionman_ung00a-initramfs-recovery.itb' -> 'output/ponwrt-airoha-an7581-unionman_ung00a-initramfs-recovery.itb'
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6173691Z 'bin/targets/airoha/an7581/ponwrt-airoha-an7581.manifest' -> 'output/ponwrt-airoha-an7581.manifest'
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6187904Z 'bin/targets/airoha/an7581/config.buildinfo' -> 'output/config.buildinfo'
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6238518Z renamed 'config.buildinfo' -> 'PonWrt-v2026.12.08-2345-UNG00A-config.buildinfo'
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6252437Z renamed 'ponwrt-airoha-an7581-unionman_ung00a-initramfs-recovery.itb' -> 'PonWrt-v2026.12.08-2345-UNG00A-recovery-initramfs.itb'
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6265869Z renamed 'ponwrt-airoha-an7581-unionman_ung00a-squashfs-sysupgrade.itb' -> 'PonWrt-v2026.12.08-2345-UNG00A-sysupgrade.itb'
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6279168Z renamed 'ponwrt-airoha-an7581.manifest' -> 'PonWrt-v2026.12.08-2345-UNG00A-manifest.txt'
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6526203Z e9c74fcbdf92ea2d71720d79eea7c59321881e058499f2c48668e00610293172  PonWrt-v2026.12.08-2345-UNG00A-config.buildinfo
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6527791Z 42370243dcab8fea0e614cb1edeafef7795677a9c2ac90cf9ded4ce98ecaa344  PonWrt-v2026.12.08-2345-UNG00A-manifest.txt
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6529438Z 955af06a3efa1af63b2adef6e67a67d0c2422ed344c99bf588c4a4400c04d393  PonWrt-v2026.12.08-2345-UNG00A-recovery-initramfs.itb
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6530494Z 5e70cd035109d9313a99a709c9a62f7f5fb27e13145c75f790f3e061a20c0358  PonWrt-v2026.12.08-2345-UNG00A-sysupgrade.itb
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6541752Z total 29M
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6542136Z -rw-r--r-- 1 runner runner 7.1K Dec  8 23:45 PonWrt-v2026.12.08-2345-UNG00A-config.buildinfo
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6542707Z -rw-r--r-- 1 runner runner 7.3K Dec  8 23:45 PonWrt-v2026.12.08-2345-UNG00A-manifest.txt
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6543597Z -rw-r--r-- 1 runner runner  14M Dec  8 23:45 PonWrt-v2026.12.08-2345-UNG00A-recovery-initramfs.itb
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6544646Z -rw-r--r-- 1 runner runner  16M Dec  8 23:45 PonWrt-v2026.12.08-2345-UNG00A-sysupgrade.itb
+Build UNG00A (an7581)	Collect UNG00A artifacts	2026-12-08T23:45:59.6545488Z -rw-r--r-- 1 runner runner  456 Dec  8 23:45 sha256sums
+Build UNG00A (an7581)	Upload artifacts	﻿2026-12-08T23:45:59.7985482Z ##[group]Run actions/upload-artifact@v4
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7985801Z with:
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7986041Z   name: PonWrt-UNG00A-v2026.12.08-2345-48172368821
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7986342Z   path: output/*
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7986565Z   if-no-files-found: warn
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7986796Z   retention-days: 30
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7987015Z   compression-level: 6
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7987238Z   overwrite: false
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7987447Z   include-hidden-files: false
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7987679Z env:
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7987996Z   CCACHE_COMPILERCHECK: %compiler% -dumpmachine; %compiler% -dumpversion
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7988389Z   CCACHE_MAXSIZE: 6G
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7988608Z   DEVICE: unionman_ung00a
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7988824Z   USE_CACHE: 使用缓存
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7989024Z   TAG: v2026.12.08-2345
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.7989252Z ##[endgroup]
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.9850698Z (node:1213779) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.9851689Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.9929839Z With the provided path, there will be 5 files uploaded
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.9936427Z Artifact name is valid!
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:45:59.9937070Z Root directory input is valid!
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:00.1984091Z Beginning upload of artifact content to blob storage
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:00.4637831Z (node:1213779) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:00.6881680Z Uploaded bytes 8388608
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:00.9133376Z Uploaded bytes 16777216
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:01.1134063Z Uploaded bytes 25165824
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:01.2222410Z Uploaded bytes 30250897
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:01.2408648Z Finished uploading artifact content to blob storage!
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:01.2411247Z SHA256 digest of uploaded artifact zip is b81d214698b8eeda74df307a9c4ed8cc1168937aac418c326eac547cd03319fc
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:01.2411972Z Finalizing artifact upload
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:01.5734790Z Artifact PonWrt-UNG00A-v2026.12.08-2345-48172368821.zip successfully finalized. Artifact ID 16231277664
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:01.5736568Z Artifact PonWrt-UNG00A-v2026.12.08-2345-48172368821 has been successfully uploaded! Final size is 30250897 bytes. Artifact ID is 16231277664
+Build UNG00A (an7581)	Upload artifacts	2026-12-08T23:46:01.5742072Z Artifact download URL: https://github.com/zsyn666/ponwrt-ung00a/actions/runs/48172368821/artifacts/16231277664
+Build UNG00A (an7581)	Verify artifacts	﻿2026-12-08T23:46:01.5922805Z ##[group]Run set -euo pipefail
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5923184Z ^[[36;1mset -euo pipefail^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5923431Z ^[[36;1mcd output^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5923654Z ^[[36;1m# 1) 校验和自洽^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5923886Z ^[[36;1msha256sum -c sha256sums^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5924168Z ^[[36;1m# 2) 尺寸体检（固件不是空壳，也不是被截断）^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5924486Z ^[[36;1msz=$(stat -c %s PonWrt-*-UNG00A-sysupgrade.itb)^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5924842Z ^[[36;1mecho "sysupgrade.itb = $sz bytes"^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5925222Z ^[[36;1m[ "$sz" -gt 8000000 ] || { echo "::error::固件过小($sz)，疑似构建不完整"; exit 1; }^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5925605Z ^[[36;1m# 3) manifest 里关键包齐全（fixture: 实机确实装着这些）^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5925927Z ^[[36;1mman=$(ls PonWrt-*-UNG00A-manifest.txt)^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5926222Z ^[[36;1mhead -5 "$man"^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5926704Z ^[[36;1mfor p in airoha-ponctl airoha-pond airoha-pon-debug tcpdump kmod-thermal kmod-airoha-xpon luci-base \^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5927338Z ^[[36;1m         luci-theme-7dollar luci-theme-bootstrap luci-app-airoha-npu \^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5927832Z ^[[36;1m         mwan3 udpxy ttyd bash curl fitblk; do^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5928361Z ^[[36;1m  awk -v pkg="$p" '$1 == pkg { found=1 } END { exit !found }' "$man" || { echo "::error::manifest 缺少 $p"; exit 1; }^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5928846Z ^[[36;1mdone^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5929056Z ^[[36;1m# 4) 不该出现的包^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5929378Z ^[[36;1mfor p in luci-theme-argon wpad-openssl wpad-basic-mbedtls \^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5929848Z ^[[36;1m         kmod-cfg80211 kmod-mac80211 kmod-mt76-core kmod-mt76-connac \^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5930347Z ^[[36;1m         kmod-mt7915e kmod-mt7916-firmware wifi-scripts iw hostapd-common \^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5931140Z ^[[36;1m         wireless-regdb ucode-mod-nl80211 ruby libruby4.0 ruby-bigdecimal \^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5931676Z ^[[36;1m         ruby-date ruby-digest ruby-enc ruby-pstore ruby-psych ruby-stringio \^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5932197Z ^[[36;1m         ruby-yaml kmod-ovpn-backports iperf3 conntrack lscpu i2c-tools; do^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5932821Z ^[[36;1m  if awk -v pkg="$p" '$1 == pkg { found=1 } END { exit !found }' "$man"; then echo "::error::manifest 里不该有 $p"; exit 1; fi^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5933307Z ^[[36;1mdone^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5933549Z ^[[36;1mecho "OK: manifest 关键包齐全，且实机没有的包没有混进来"^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5933917Z ^[[36;1m# 5) FIT 镜像头（sysupgrade.itb 是 FIT，应以 d00dfeed 开头）^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5934359Z ^[[36;1mmagic=$(head -c 4 PonWrt-*-UNG00A-sysupgrade.itb | xxd -p)^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5934736Z ^[[36;1mecho "FIT magic: $magic"^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5935151Z ^[[36;1m[ "$magic" = "d00dfeed" ] || echo "::warning::FIT magic 不是 d00dfeed（$magic），请人工确认"^[[0m
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5978478Z shell: /usr/bin/bash -e {0}
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5978745Z env:
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5979078Z   CCACHE_COMPILERCHECK: %compiler% -dumpmachine; %compiler% -dumpversion
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5979476Z   CCACHE_MAXSIZE: 6G
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5979711Z   DEVICE: unionman_ung00a
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5979963Z   USE_CACHE: 使用缓存
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5980195Z   TAG: v2026.12.08-2345
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.5980409Z ##[endgroup]
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6058210Z PonWrt-v2026.12.08-2345-UNG00A-config.buildinfo: OK
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6058848Z PonWrt-v2026.12.08-2345-UNG00A-manifest.txt: OK
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6159038Z PonWrt-v2026.12.08-2345-UNG00A-recovery-initramfs.itb: OK
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6275482Z PonWrt-v2026.12.08-2345-UNG00A-sysupgrade.itb: OK
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6297001Z sysupgrade.itb = 16359684 bytes
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6321253Z airoha-en7581-npu-firmware - 20261019-r1
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6321850Z airoha-en8811h-firmware - 20261019-r1
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6322277Z airoha-pon-debug - 0.1.0-r2
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6322555Z airoha-ponctl - 0.2.0-r1
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.6322820Z airoha-pond - 0.3.0-r3
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.7156078Z OK: manifest 关键包齐全，且实机没有的包没有混进来
+Build UNG00A (an7581)	Verify artifacts	2026-12-08T23:46:01.7178294Z FIT magic: d00dfeed
+Build UNG00A (an7581)	Package alignment report	﻿2026-12-08T23:46:01.7791708Z ##[group]Run man=$(ls output/PonWrt-*-UNG00A-manifest.txt)
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7792232Z ^[[36;1mman=$(ls output/PonWrt-*-UNG00A-manifest.txt)^[[0m
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7792622Z ^[[36;1mbash scripts/ung00a-compare-manifest.sh "$man"^[[0m
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7835617Z shell: /usr/bin/bash -e {0}
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7835880Z env:
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7836219Z   CCACHE_COMPILERCHECK: %compiler% -dumpmachine; %compiler% -dumpversion
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7836613Z   CCACHE_MAXSIZE: 6G
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7836835Z   DEVICE: unionman_ung00a
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7837066Z   USE_CACHE: 使用缓存
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7837270Z   TAG: v2026.12.08-2345
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.7837491Z ##[endgroup]
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8133097Z === 对齐概览: 镜像 242 / 实机 285 / 交集 235 / 仅镜像 7 / 仅实机 50 ===
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8133995Z --- 仅镜像有 ---
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8141293Z libblobmsg-json20261103
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8141600Z libjson-script20261103
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8141841Z libubox20261103
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8142057Z libubus20261028
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8142360Z libucode20261009
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8142829Z libwebsockets-full23
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8143249Z luci-app-airoha-npu
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8143831Z --- 仅实机有 ---
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8153060Z conntrack
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8153410Z hostapd-common
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8153752Z i2c-tools
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8154037Z iperf3
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8154232Z iw
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8154438Z kmod-cfg80211
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8154654Z kmod-crypto-ccm
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8154865Z kmod-crypto-cmac
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8155082Z kmod-crypto-ctr
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8155321Z kmod-crypto-gcm
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8155575Z kmod-crypto-geniv
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8155897Z kmod-crypto-gf128
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8156140Z kmod-crypto-ghash
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8156432Z kmod-crypto-hmac
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8156649Z kmod-crypto-rng
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8156868Z kmod-crypto-seqiv
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8157087Z kmod-crypto-sha3
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8157308Z kmod-crypto-sha512
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8157527Z kmod-iptables
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8157735Z kmod-mac80211
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8157958Z kmod-mt76-connac
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8158172Z kmod-mt76-core
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8158386Z kmod-mt7915e
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8158593Z kmod-mt7916-firmware
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8158822Z kmod-nf-log6
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8159033Z kmod-ovpn-backports
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8159273Z libblobmsg-json20260721
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8159753Z libi2c
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8159960Z libjson-script20260721
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8160187Z libruby4.0
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8160387Z libsmartcols1
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8160855Z libubox20260721
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8161083Z libubus20260628
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8161292Z libucode20230711
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8161510Z libwebsockets-full
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8161723Z libyaml
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8161914Z lscpu
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8162097Z ruby
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8162295Z ruby-bigdecimal
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8162500Z ruby-date
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8162696Z ruby-digest
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8162893Z ruby-enc
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8163094Z ruby-pstore
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8163323Z ruby-psych
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8163529Z ruby-stringio
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8163734Z ruby-yaml
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8163936Z ucode-mod-nl80211
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8164156Z ucode-mod-rtnl
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8164366Z wifi-scripts
+Build UNG00A (an7581)	Package alignment report	2026-12-08T23:46:01.8164569Z wireless-regdb
+Build UNG00A (an7581)	Post Cache download dir	﻿2026-12-08T23:46:01.8866864Z Post job cleanup.
+Build UNG00A (an7581)	Post Cache download dir	2026-12-08T23:46:02.0177925Z Cache hit occurred on the primary key ponwrt-dl-ung00a-5864353c58ba10272b92c155973cb2b64c4bffb65c7c139551bc8489af8985f6, not saving cache.
+Build UNG00A (an7581)	Post Cache download dir	2026-12-08T23:46:02.0179899Z (node:1213896) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build UNG00A (an7581)	Post Cache download dir	2026-12-08T23:46:02.0181482Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build UNG00A (an7581)	Post Checkout source tree	﻿2026-12-08T23:46:02.0365342Z Post job cleanup.
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.1292044Z [command]/usr/bin/git version
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.1338941Z git version 2.56.1
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.1422382Z Temporarily overriding HOME='/home/runner/work/_temp/b216925b-874d-4b66-b8d7-9c00a3dad9a3' before making global git config changes
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.1423948Z Adding repository directory to the temporary git global config as a safe directory
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.1430981Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ponwrt-ung00a/ponwrt-ung00a
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.1492316Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.1538935Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.1979929Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.2039316Z http.https://github.com/.extraheader
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.2063700Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.2099823Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.2417585Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build UNG00A (an7581)	Post Checkout source tree	2026-12-08T23:46:02.2472234Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build UNG00A (an7581)	Complete job	﻿2026-12-08T23:46:02.2898949Z Cleaning up orphan processes
+Build UNG00A (an7581)	Complete job	2026-12-08T23:46:02.3581241Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/cache/save@v4, actions/cache@v4, actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
