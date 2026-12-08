@@ -268,7 +268,7 @@ jobs:
           # 3) manifest 里关键包齐全（fixture: 实机确实装着这些）
           man=$(ls PonWrt-*-UNG00A-manifest.txt)
           head -5 "$man"
-          for p in airoha-ponctl airoha-pond kmod-airoha-xpon luci-base \
+          for p in airoha-ponctl airoha-pond airoha-pon-debug tcpdump kmod-thermal kmod-airoha-xpon luci-base \
                    luci-theme-7dollar luci-theme-bootstrap luci-app-airoha-npu \
                    mwan3 udpxy ttyd bash curl fitblk; do
             awk -v pkg="$p" '$1 == pkg { found=1 } END { exit !found }' "$man" || { echo "::error::manifest 缺少 $p"; exit 1; }
@@ -279,7 +279,7 @@ jobs:
                    kmod-mt7915e kmod-mt7916-firmware wifi-scripts iw hostapd-common \
                    wireless-regdb ucode-mod-nl80211 ruby libruby4.0 ruby-bigdecimal \
                    ruby-date ruby-digest ruby-enc ruby-pstore ruby-psych ruby-stringio \
-                   ruby-yaml kmod-ovpn-backports iperf3 tcpdump conntrack lscpu i2c-tools; do
+                   ruby-yaml kmod-ovpn-backports iperf3 conntrack lscpu i2c-tools; do
             if awk -v pkg="$p" '$1 == pkg { found=1 } END { exit !found }' "$man"; then echo "::error::manifest 里不该有 $p"; exit 1; fi
           done
           echo "OK: manifest 关键包齐全，且实机没有的包没有混进来"

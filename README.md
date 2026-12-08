@@ -59,7 +59,7 @@ PON 状态
 | PON | kmod-airoha-xpon, kmod-airoha-en7572, airoha-ponctl, airoha-pond, airoha-pon-debug, luci-app-pon, omci/oam 接口 |
 | 网络 | kmod-nft-offload, kmod-nf-flow, kmod-tcp-bbr, kmod-wireguard, ppp, ppp-mod-pppoe, iptables-nft, ip6tables-nft, xtables-nft, ipset, miniupnpd-nftables, mwan3, udpxy, luci-app-iptv |
 | Web | luci, luci-mod-admin-full, luci-compat, luci-app-firewall, luci-app-package-manager, luci-app-ttyd, luci-app-udpxy, luci-app-upnp, luci-app-mwan3, luci-app-syncdial, luci-app-ramfree, luci-app-airoha-npu, luci-theme-bootstrap, luci-theme-7dollar, 中文语言包 |
-| 工具 | bash, curl, wget-ssl, unzip, lua, ethtool-full, ttyd, fitblk, fit-check-sign, nand-utils, ubi-utils, uboot-envtools, uhttpd |
+| 工具 | bash, curl, wget-ssl, unzip, lua, tcpdump（PON 诊断依赖）, ethtool-full, ttyd, fitblk, fit-check-sign, nand-utils, ubi-utils, uboot-envtools, uhttpd |
 
 镜像格式为 `sysupgrade.itb`，使用 `KERNEL_IN_UBI`，不产出 factory 镜像。
 

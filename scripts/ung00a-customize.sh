@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # PonWrt UNG00A — 引入树外软件包 / 树内补丁
 #
-# 处理四件事：
+# 处理五件事：
 #   1. luci-theme-7dollar（实机 LuCI 主题，钉 commit 4c66e8e = 1.0.20-r1）
 #   2. luci-app-airoha-npu（SoC/NPU/PPE 状态页，钉 commit 561263e = 1.0.1-r2）
 #   3. ttyd 1.7.7：回移 libwebsockets 5.1 的事件循环修复
 #   4. fitblk 在树里是 HIDDEN:=1，kconfig 会把 =y 降回 =m → 注掉 HIDDEN
+#   5. 允许显式选择隐藏的 kmod-thermal，保留无线驱动原先带入的温控配置
 #
 # 两个 LuCI 包都用本仓库 packaging/ 下的打包规则覆盖上游 Makefile：
 # 保留现代 JS/CSS 源码，NPU 翻译用 luci-base/host 自带的 po2lmo 编译。
@@ -103,3 +104,8 @@ fi
 grep -q "^  # HIDDEN:=1  # ung00a build installs fitblk" "$FITBLK_MK" \
     || { echo "ERROR: fitblk Makefile 补丁失败（上游可能改版）"; grep -n HIDDEN "$FITBLK_MK"; exit 1; }
 echo "[OK] fitblk 已可被选入镜像"
+
+# kmod-mt7915e 以前会选中 kmod-thermal。移除无线后由 UNG00A 种子直接选择。
+THERMAL_MK=package/kernel/linux/modules/other.mk
+sed -i '/^define KernelPackage\/thermal$/,/^endef$/ { /^  HIDDEN:=1$/d; }' "$THERMAL_MK"
+echo "[OK] kmod-thermal 已可被选入镜像"
