@@ -58,9 +58,8 @@ PON 状态
 | 系统 | base-files, busybox, procd, ubus, uci, netifd, dnsmasq-full, odhcpd-ipv6only, firewall4, nftables-json, apk |
 | PON | kmod-airoha-xpon, kmod-airoha-en7572, airoha-ponctl, airoha-pond, airoha-pon-debug, luci-app-pon, omci/oam 接口 |
 | 网络 | kmod-nft-offload, kmod-nf-flow, kmod-tcp-bbr, kmod-wireguard, ppp, ppp-mod-pppoe, iptables-nft, ip6tables-nft, xtables-nft, ipset, miniupnpd-nftables, mwan3, udpxy, luci-app-iptv |
-| 无线驱动 | kmod-cfg80211, kmod-mac80211, kmod-mt76-core, kmod-mt76-connac, kmod-mt7915e, kmod-mt7916-firmware, iw, wireless-regdb, hostapd-common（不含 wpad） |
 | Web | luci, luci-mod-admin-full, luci-compat, luci-app-firewall, luci-app-package-manager, luci-app-ttyd, luci-app-udpxy, luci-app-upnp, luci-app-mwan3, luci-app-syncdial, luci-app-ramfree, luci-app-airoha-npu, luci-theme-bootstrap, luci-theme-7dollar, 中文语言包 |
-| 工具 | bash, curl, wget-ssl, unzip, lua, ruby（含 psych/date/digest/enc/yaml/pstore/stringio/bigdecimal）, iperf3, tcpdump, conntrack, ethtool-full, i2c-tools, lscpu, ttyd, fitblk, fit-check-sign, nand-utils, ubi-utils, uboot-envtools, uhttpd |
+| 工具 | bash, curl, wget-ssl, unzip, lua, ethtool-full, ttyd, fitblk, fit-check-sign, nand-utils, ubi-utils, uboot-envtools, uhttpd |
 
 镜像格式为 `sysupgrade.itb`，使用 `KERNEL_IN_UBI`，不产出 factory 镜像。
 
@@ -92,8 +91,7 @@ PON 状态
 ## 注意
 
 - 刷机前备份 PON 认证信息（LOID、SN、MAC、Vendor ID）与宽带账号。
-- 镜像不含 `wpad`。需要开 AP 时在 `configs/ung00a.config` 加 `CONFIG_PACKAGE_wpad-openssl=y`
-  后重新运行构建。
+- 镜像未预装无线驱动和 AP 软件。需要无线功能时须按硬件选用对应驱动、固件和 AP 软件并重新构建。
 
 ## 许可
 

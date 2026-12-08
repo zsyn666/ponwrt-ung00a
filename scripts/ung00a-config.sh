@@ -88,7 +88,7 @@ fi
 
 # 6b: 种子声明的关闭项必须未被选中
 for sym in $(grep -oE '^# CONFIG_[A-Za-z0-9_.+-]+ is not set' "$SEED" | sed 's/^# //; s/ is not set$//'); do
-    if grep -qx "${sym}=y" .config; then
+    if grep -qE "^${sym}=[ym]$" .config; then
         echo "ERROR: 应关闭的 $sym 仍被选中"
         fail=1
     fi
